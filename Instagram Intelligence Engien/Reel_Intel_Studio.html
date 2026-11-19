@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Intel Studio</title>
+<meta name="description" content="Five AI agents research your market and make finished reels, with every step shown.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF2F5;--paper:#FFFFFF;--ink:#14213D;--ink2:#4A566F;--line:#CFD9E1;--gold:#F2A541;--goldsoft:#FCEBCF;--leaf:#2E7D5B;--leafsoft:#DDF0E6;--rose:#C8475D;--rosesoft:#F8DEE3;--blue:#3E86B5;--bluesoft:#DCEBF5;--coffee:#2A1B12;--cream:#FFF3E2}
+@media (prefers-color-scheme: dark){:root{--bg:#0E1626;--paper:#162238;--ink:#EEF3F8;--ink2:#AEB9CC;--line:#2C3C58;--goldsoft:#3A2E17;--leafsoft:#173528;--rosesoft:#3A1C24;--bluesoft:#17304A;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.15}
+p{margin:0 0 .6em}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header.top{background:var(--coffee);color:var(--cream);position:sticky;top:0;z-index:20}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand b{font-family:"Bricolage Grotesque";font-size:19px;display:block}
+.brand small{color:#D8C4AB;font-size:12.5px}
+.logo{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 200deg,var(--gold),#C8475D,#3E86B5,var(--gold));display:inline-block}
+button{font:inherit;cursor:pointer;border-radius:999px;padding:8px 16px;border:1.5px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--gold);border-color:var(--gold);color:#14213D;font-weight:700}
+.ghost{background:transparent;color:inherit;border-color:currentColor}
+header .ghost{border-color:#D8C4AB;color:var(--cream)}
+.small{padding:4px 12px;font-size:14px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center;padding:30px 0 18px}
+.hero h1{font-size:clamp(28px,4.2vw,44px);font-weight:800;letter-spacing:-.01em}
+.hero p{color:var(--ink2);margin-top:12px;max-width:62ch}
+.chain{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;counter-reset:c}
+.chain li{counter-increment:c;background:var(--paper);border-radius:10px;padding:8px 6px;text-align:center;border-top:4px solid var(--gold);min-width:0}
+.chain li::before{content:counter(c);display:block;font-family:"Bricolage Grotesque";font-weight:800;color:#B5741C}
+.chain b{display:block;font-size:13.5px}
+.chain span{display:block;font-size:11.5px;color:var(--ink2)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.chain{grid-template-columns:repeat(4,1fr)}}
+.panel{background:var(--paper);border-radius:16px;padding:20px;margin:14px 0;border:1px solid var(--line)}
+.panel h2{font-size:21px;margin-bottom:12px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.form.two{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:12px}
+.form label,.dlg label{display:grid;gap:4px;font-size:13.5px;font-weight:700;color:var(--ink2);min-width:0}
+.form .full{grid-column:1/-1}
+input,select{font:inherit;font-size:15.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0;width:100%}
+input[type=checkbox]{width:auto}
+input[type=file]{padding:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row input{flex:1}
+.row.end{justify-content:flex-end;margin-top:14px}
+.runrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.hint{font-size:13.5px;color:var(--ink2)}
+.usage{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.usage div{min-width:0}
+.usage b{font-family:"Bricolage Grotesque";font-size:24px;display:block;font-variant-numeric:tabular-nums}
+.usage span{font-size:12.5px;color:var(--ink2)}
+@media(max-width:700px){.usage{grid-template-columns:repeat(3,1fr)}}
+/* steps */
+.step{background:var(--paper);border:1px solid var(--line);border-radius:16px;margin:12px 0;overflow:hidden}
+.step-h{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.step-n{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:19px}
+.step-h h3{font-size:18px}
+.step-h small{display:block;color:var(--ink2);font-size:13px}
+.pill{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.st-wait{background:var(--bg);color:var(--ink2)}
+.st-run{background:var(--bluesoft);color:var(--blue)}
+.st-ok{background:var(--leafsoft);color:var(--leaf)}
+.st-err{background:var(--rosesoft);color:var(--rose)}
+.st-skip{background:var(--bg);color:var(--ink2)}
+.step.run .step-n{background:var(--bluesoft)}
+.step.ok .step-n{background:var(--leafsoft);color:var(--leaf)}
+.step.err .step-n{background:var(--rosesoft);color:var(--rose)}
+.step-b{padding:14px 16px;display:grid;gap:12px;min-width:0}
+.step-b:empty{display:none}
+details{background:var(--bg);border-radius:10px;padding:8px 12px}
+details summary{cursor:pointer;font-weight:700;font-size:14px}
+details pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:360px;overflow:auto;margin:8px 0 0}
+.err-box{background:var(--rosesoft);border-radius:10px;padding:10px 12px;font-size:15px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Bricolage Grotesque";font-size:14px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.bar-card{background:var(--bg);border-radius:12px;padding:12px}
+.bar-card h4{margin:0 0 8px;font-size:14.5px;font-family:"Bricolage Grotesque"}
+.bar{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.bar i{display:block;height:14px;border-radius:4px;background:var(--line)}
+.bar i.best{background:var(--gold)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.patterns{display:grid;gap:8px;margin:0;padding-left:20px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.cols2{grid-template-columns:1fr}}
+.box{background:var(--bg);border-radius:12px;padding:12px}
+.box h4{margin:0 0 6px;font-family:"Bricolage Grotesque";font-size:15px}
+.box ul{margin:0;padding-left:18px}
+.score{font-family:"Bricolage Grotesque";font-size:30px;font-weight:800}
+.reel-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.reel-head h4{margin:0;font-family:"Bricolage Grotesque";font-size:17px}
+.imgs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.imgs figure{margin:0}
+.imgs img,.imgs video,.imgs .ph{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--bg);display:block}
+.imgs figcaption{font-size:11.5px;color:var(--ink2);margin-top:3px}
+@media(max-width:700px){.imgs{grid-template-columns:repeat(3,1fr)}}
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,320px));gap:16px}
+.out{background:var(--bg);border-radius:14px;padding:12px;display:grid;gap:8px}
+.out video,.out canvas{width:100%;aspect-ratio:9/16;border-radius:10px;background:#000;display:block}
+.out a.dl{display:inline-block;text-align:center;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:700}
+.cap{font-size:13.5px;background:var(--paper);border-radius:8px;padding:8px;white-space:pre-wrap}
+dialog{border:none;border-radius:16px;padding:0;max-width:640px;width:calc(100% - 32px);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(10,16,30,.55)}
+.dlg{padding:20px;display:grid;gap:10px}
+.dlg small{font-weight:400;color:var(--ink2)}
+.dlg .check{display:flex;gap:8px;align-items:center}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+@media(max-width:700px){.modes{grid-template-columns:1fr}}
+.mode{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;min-width:0}
+.mode:has(input:checked){border-color:var(--gold);background:var(--goldsoft)}
+.mode input{width:auto;margin-top:4px}
+.mode b{display:block}
+.mode small{display:block;color:var(--ink2);font-size:13.5px}
+textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;min-width:0;resize:vertical}
+[hidden]{display:none!important}
+/* live pipeline bar in the header */
+.pipe{padding-bottom:10px}
+.pn-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.pn{display:flex;gap:6px;align-items:center;justify-content:center;background:rgba(255,243,226,.08);border:1px solid rgba(255,243,226,.18);color:#D8C4AB;border-radius:10px;padding:6px 4px;font-size:13px;min-width:0}
+.pn i{font-style:normal;font-weight:800;font-family:"Bricolage Grotesque";width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(255,243,226,.12);flex:none;font-size:12px}
+.pn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn.run{background:#3E86B5;border-color:#7FB6DA;color:#fff}
+.pn.ok{background:rgba(46,125,91,.35);border-color:#5DB38C;color:#E6F6EE}
+.pn.ok i{background:#2E7D5B;color:#fff}
+.pn.err{background:rgba(200,71,93,.4);border-color:#E38394;color:#fff}
+.pn.skip{opacity:.45}
+.pbar{height:5px;background:rgba(255,243,226,.12);border-radius:9px;margin-top:8px;overflow:hidden;position:relative}
+.pbar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#FFD58A);border-radius:9px;transition:width .6s ease}
+.pnow{font-size:13px;color:#F5DDBB;margin-top:5px;min-height:1.2em}
+@media(max-width:760px){.pn span{display:none}.pn{padding:5px 2px}}
+/* running card */
+.step{position:relative}
+.step,.finale{scroll-margin-top:calc(var(--hh,120px) + 12px)}
+.shim{position:absolute;left:0;right:0;top:0;height:3px;opacity:0}
+.step.run{border-color:var(--blue);box-shadow:0 0 0 3px var(--bluesoft)}
+.step.run .shim{opacity:1;background:linear-gradient(90deg,transparent,var(--blue),transparent);background-size:40% 100%;background-repeat:no-repeat}
+.step.err{border-color:var(--rose)}
+/* live box */
+.live{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.live-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.live-h b{font-size:15px}
+.live-h .tok{margin-left:auto;font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.dots{display:inline-flex;gap:4px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.live.fin .dots i{background:var(--leaf)}
+.live.bad .dots i{background:var(--rose)}
+.log{list-style:none;margin:0;padding:0;max-height:150px;overflow:auto;font-size:13.5px;display:grid;gap:3px}
+.log li{display:flex;gap:8px;min-width:0;overflow-wrap:anywhere}
+.log time{font:12px ui-monospace,Menlo,monospace;color:var(--ink2);flex:none;padding-top:1px;min-width:52px}
+.stream{margin:0;max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#0E1626;color:#BFE3CF;border-radius:8px;padding:10px}
+.stream::after{content:"\25AE";color:var(--gold);margin-left:2px}
+.live.fin .log,.live.bad .log{max-height:110px}
+.err-box{display:grid;gap:6px;justify-items:start}
+.err-box p{margin:0}
+/* scout radar and kpis */
+.radar{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:3px 11px;font-size:14px;font-weight:700;color:var(--ink2);transition:all .3s}
+.chip.on{border-color:var(--blue);background:var(--bluesoft);color:var(--blue);transform:scale(1.06)}
+.chip.done{border-color:var(--leaf);color:var(--leaf)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpis div{background:var(--bg);border-radius:12px;padding:12px;min-width:0}
+.kpis b{display:block;font-family:"Bricolage Grotesque";font-size:30px;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpis span{font-size:13px;color:var(--ink2)}
+@media(max-width:600px){.kpis{grid-template-columns:1fr}}
+.bar i{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.lead{font-size:17px;font-weight:700}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.checks li{padding-left:22px;position:relative}
+.checks li::before{position:absolute;left:0;font-weight:800}
+.checks li.yes::before{content:"\2713";color:var(--leaf)}
+.checks li.no::before{content:"\2717";color:var(--rose)}
+/* visuals */
+.imgs .ph{display:grid;place-items:center;padding:8px;text-align:center;font-size:10.5px;color:var(--ink2);overflow:hidden;position:relative}
+.imgs .ph span{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.imgs figure.busy .ph{outline:2px solid var(--blue)}
+.imgs .ph.card{color:#FFF8EE;font:800 13px/1.2 "Bricolage Grotesque",system-ui,sans-serif}
+.ph.c0{background:linear-gradient(160deg,hsl(42 70% 32%),hsl(62 70% 12%))}.ph.c1{background:linear-gradient(160deg,hsl(12 60% 32%),hsl(32 60% 12%))}.ph.c2{background:linear-gradient(160deg,hsl(200 45% 32%),hsl(220 45% 12%))}.ph.c3{background:linear-gradient(160deg,hsl(150 40% 30%),hsl(170 40% 12%))}.ph.c4{background:linear-gradient(160deg,hsl(28 65% 32%),hsl(48 65% 12%))}.ph.c5{background:linear-gradient(160deg,hsl(330 45% 32%),hsl(350 45% 12%))}
+.eq{display:flex;gap:4px;align-items:flex-end;height:34px}
+.eq i{width:6px;height:30%;background:var(--blue);border-radius:3px}
+/* editor */
+.recwrap{position:relative}
+.rec{position:absolute;left:10px;bottom:10px;background:rgba(200,30,50,.92);color:#fff;font:700 12px system-ui,sans-serif;border-radius:999px;padding:3px 10px}
+.rec::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:6px;vertical-align:1px}
+/* finale */
+.finale{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--coffee),#4A2E1C);color:var(--cream);border-radius:18px;padding:26px 22px;margin:16px 0;text-align:center;display:grid;gap:10px;justify-items:center}
+.finale h2{font-size:clamp(24px,3.4vw,36px);font-weight:800}
+.finale p{margin:0;color:#E9D3B5}
+.burst{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.burst i{position:absolute;width:8px;height:14px;border-radius:2px;background:var(--c);opacity:0}
+@media (prefers-reduced-motion: no-preference){
+  .step.run .shim{animation:shim 1.3s linear infinite}
+  @keyframes shim{from{background-position:-40% 0}to{background-position:140% 0}}
+  .pn.run i{animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{50%{transform:scale(1.25);box-shadow:0 0 0 5px rgba(255,255,255,.18)}}
+  .pbar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);background-size:30% 100%;background-repeat:no-repeat;animation:shim 1.8s linear infinite}
+  .dots i{animation:dot 1s ease-in-out infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+  .live.fin .dots i,.live.bad .dots i{animation:none}
+  @keyframes dot{50%{transform:translateY(-5px);opacity:.5}}
+  .stream::after{animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .rise{animation:rise .5s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+  .log li{animation:rise .35s ease both}
+  .imgs .ph:not(.card)::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:250% 100%;animation:sweep 1.4s linear infinite}
+  @keyframes sweep{from{background-position:150% 0}to{background-position:-50% 0}}
+  .imgs img{animation:fade .7s ease both}
+  @keyframes fade{from{opacity:0;transform:scale(1.04)}}
+  .eq i{animation:eq .9s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.1s}.eq i:nth-child(3){animation-delay:.25s}.eq i:nth-child(4){animation-delay:.05s}.eq i:nth-child(5){animation-delay:.3s}.eq i:nth-child(6){animation-delay:.15s}.eq i:nth-child(7){animation-delay:.2s}
+  @keyframes eq{50%{height:100%}}
+  .rec::before{animation:blink 1s steps(1) infinite}
+  .burst i{animation:burst 1.4s cubic-bezier(.1,.7,.3,1) forwards}
+  @keyframes burst{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(-190px) rotate(200deg)}}
+  .finale{animation:rise .6s ease both}
+}
+.foot{padding:24px 16px 50px;color:var(--ink2);font-size:13.5px}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap topbar">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>Reel Intel Studio</b><small>HOI agent team: research to finished reel</small></div></div>
+    <button class="ghost" id="openKeys" type="button">API keys and models</button>
+  </div>
+  <div class="wrap pipe" id="pipe" hidden aria-live="polite"></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Type your business. Get finished reels, built from real market data.</h1>
+      <p>Five AI agents work in a chain. The Scout collects real Instagram reels, the Analyst proves what makes them go viral, the Writer scripts your reels, a second AI critiques them, then the Studio makes the visuals, the voice and the final video. Every step, prompt and output is shown below.</p>
+    </div>
+    <ol class="chain" aria-label="The agent team">
+      <li><b>Scout</b><span>Apify</span></li>
+      <li><b>Analyst</b><span>Claude</span></li>
+      <li><b>Writer</b><span>Claude</span></li>
+      <li><b>Critic</b><span>Gemini</span></li>
+      <li><b>Visuals</b><span>Gemini image</span></li>
+      <li><b>Voice</b><span>Gemini voice</span></li>
+      <li><b>Editor</b><span>In browser</span></li>
+    </ol>
+  </section>
+
+  <section class="panel" id="inputPanel">
+    <div class="modes" role="radiogroup" aria-label="Mode">
+      <label class="mode"><input type="radio" name="modeR" value="full" checked><span><b>Full agent team</b><small>Type your business, get finished reels. Uses API keys.</small></span></label>
+      <label class="mode"><input type="radio" name="modeR" value="edit"><span><b>Edit only, free</b><small>Already have a script from the build guide? Paste it, get the reel. No keys needed.</small></span></label>
+    </div>
+    <input type="hidden" id="mode" value="full">
+    <h2>1. Your business</h2>
+    <div class="form">
+      <label>Business name<input id="biz" value="Filter Kaapi Corner"></label>
+      <label>City<input id="city" value="Bengaluru"></label>
+      <label>Type of business or topic<input id="niche" value="cafe"></label>
+      <label>Known for<input id="known" value="filter coffee and fresh dosas"></label>
+      <label class="full" id="scriptWrap" hidden>Your final script, one shot per line: <i>on screen text | voice line</i>. Optional last line: <i>CAPTION: your caption</i>. Put a line with --- between two reels.
+        <textarea id="scriptIn" rows="9" placeholder="Bengaluru's only live filter coffee | Bengaluru's only cafe that brews your filter coffee in front of you.&#10;Fresh decoction. Every hour. | Fresh decoction, every single hour.&#10;The 3 foot pour | Watch this. The three foot pour.&#10;Dosa + filter coffee 120 rupees | Crispy dosa plus filter coffee. Just one twenty rupees.&#10;One sip. You'll know. | One sip, and you'll know.&#10;Filter coffee or cold brew? | So, filter coffee or cold brew? Tell us below.&#10;CAPTION: Filter coffee brewed in front of you. Which one are you ordering?"></textarea></label>
+      <label class="full agentOnly">5 Instagram hashtags, comma separated, no # sign
+        <span class="row"><input id="tags" value="bangalorecafe, bengalurucafe, bangalorefood, cafesofbangalore, filtercoffee"><button class="ghost small" id="suggestTags" type="button">Suggest with AI</button></span>
+      </label>
+      <label class="full">Anything true and special to say (optional)<input id="facts" placeholder="e.g. opens at 7 AM, dosa + coffee combo 120 rupees, family run since 1998"></label>
+    </div>
+
+    <h2 style="margin-top:22px">2. How to make it</h2>
+    <div class="form">
+      <label class="agentOnly">Number of reels
+        <select id="nReels"><option value="1">1 reel</option><option value="2" selected>2 reels, different angles</option></select></label>
+      <label class="agentOnly">Market data
+        <select id="dataSrc"><option value="apify">Live: Apify robot (about 0.40 USD of free credit)</option><option value="sample">Sample: 146 Bengaluru cafe reels, free</option></select></label>
+      <label class="agentOnly">Reels per hashtag
+        <select id="perTag"><option>20</option><option selected>30</option></select></label>
+      <label class="agentOnly">Analyst and Writer
+        <select id="writerProv"><option value="claude">Claude</option><option value="gemini">Gemini</option></select></label>
+      <label class="agentOnly">Critic
+        <select id="criticProv"><option value="gemini">Gemini (a different AI, recommended)</option><option value="claude">Claude</option></select></label>
+      <label>Visuals
+        <select id="visualSrc"><option value="ai">AI images (Gemini)</option><option value="upload">My photos or clips (free)</option><option value="cards">Designed text cards (free)</option></select></label>
+      <label>Voice
+        <select id="voiceSrc"><option value="ai">AI voice (Gemini)</option><option value="upload">My audio file (free, e.g. Kokoro or phone)</option><option value="none">No voice, captions only</option></select></label>
+      <label>AI voice
+        <select id="voiceName"><option>Kore</option><option>Puck</option><option>Charon</option><option>Aoede</option><option>Fenrir</option><option>Leda</option></select></label>
+      <label class="full" id="uploadMediaWrap" hidden>Your photos or short clips (up to 12, used in shot order)<input type="file" id="mediaFiles" accept="image/*,video/*" multiple></label>
+      <label class="full" id="uploadVoiceWrap" hidden>Your voice files (one per reel, in order)<input type="file" id="voiceFiles" accept="audio/*" multiple></label>
+    </div>
+    <div class="runrow">
+      <button class="primary" id="runBtn" type="button">Run the agent team</button>
+      <button class="ghost" id="stopBtn" type="button" disabled>Stop</button>
+      <span class="hint" id="runHint">Add your keys first under API keys and models. They stay in this browser.</span>
+    </div>
+  </section>
+
+  <section class="panel" id="usagePanel">
+    <div class="usage"><div><b id="u-time">0 s</b><span>run time</span></div><div><b id="u-reels">0</b><span>reels studied</span></div><div><b id="u-claude">0</b><span>Claude tokens</span></div><div><b id="u-gemini">0</b><span>Gemini tokens</span></div><div><b id="u-images">0</b><span>images made</span></div><div><b id="u-apify">0.00</b><span>Apify USD, approx</span></div></div>
+  </section>
+
+  <section id="steps" aria-live="polite"></section>
+</main>
+
+<dialog id="keysDlg">
+  <form method="dialog" class="dlg">
+    <h2>API keys and models</h2>
+    <p class="hint">Keys are sent only to Apify, Anthropic and Google, straight from your browser. Nothing goes to any other server. Don't show this window while screen sharing.</p>
+    <label>Apify API token <small>console.apify.com, Settings, API and Integrations</small><input type="password" id="k-apify" autocomplete="off"></label>
+    <label>Claude API key <small>console.anthropic.com, API keys</small><input type="password" id="k-claude" autocomplete="off"></label>
+    <label>Gemini API key <small>aistudio.google.com, Get API key</small><input type="password" id="k-gemini" autocomplete="off"></label>
+    <label class="check"><input type="checkbox" id="k-remember"> Remember keys on this device</label>
+    <div class="row"><button class="ghost" id="testKeys" type="button">Check keys and pick models</button><span class="hint" id="testOut"></span></div>
+    <div class="form two">
+      <label>Claude model<input id="m-claude" value="claude-sonnet-5-5" list="claudeModels"></label>
+      <label>Gemini text model<input id="m-gtext" value="gemini-2.5-flash" list="gemModels"></label>
+      <label>Gemini image model<input id="m-gimage" value="gemini-2.5-flash-image" list="gemModels"></label>
+      <label>Gemini voice model<input id="m-gtts" value="gemini-2.5-flash-preview-tts" list="gemModels"></label>
+    </div>
+    <datalist id="claudeModels"></datalist><datalist id="gemModels"></datalist>
+    <div class="row end"><button class="primary" value="ok">Save</button></div>
+  </form>
+</dialog>
+
+<footer class="wrap foot">Built for Haus of Intelligence Saturday Session. Collect only public posts, learn patterns, never copy. AI visuals and AI voice are labelled on every reel. Replace AI images with your real photos before posting for a real business.</footer>
+
+<script>
+window.SAMPLE_ROWS=[[26647203,25,20,1,"#Watch | !","DVgbtvTj6_0","bangalorecafe"],[7148466,26,19,1,": ,","DUTD8glDEbu","bengalurucafe"],[5454847,30,18,1,"[pin] Candy Cloud Factory is a Dessert Parlor located in Koramanga","CL9TjG5HkjQ","bengalurucafe"],[3800584,6,14,1,"Find the list below","C0lf_Mpr3rg","bangalorecafe"],[3482793,14,21,0,"Jayanagars Bengaluru Cafe, one of the popular eateries in Be","DI9KRBuyoih","bengalurucafe"],[3008716,17,18,1,"Peaceful, old school bookstore cafe located in the heart of ","C4aht9XS-Zl","bengalurucafe"],[2660628,9,12,0,"Send this to them and ask them to buy you a HOT CHOCOLATE fr","CvmAYtltEhm","cafesofbangalore"],[1821531,14,17,0,"New aesthetic+ pocket friendly cafe in blr","DTfZHI3klS1","cafesofbangalore"],[1678986,18,19,0,"Therapy is great... but have you tried a perfectly","DcJJ7ITCn-w","filtercoffee"],[1675949,26,9,1,"A Bengaluru-based caf has gone viral for a simple yet brilli","DUR_oJ5kreO","bengalurucafe"],[1617035,17,19,0,"Must visit French themed cafe in blr","DQ_7OYHkmSb","bangalorecafe"],[1547436,39,18,0,"Authentic Bhai Style Try","DbnnI5LO_pi","bangalorefood"],[1447933,27,10,1,"Brewing with milk for the creamiest coffee in town. Ultra-ri","DfjG7FYEeQn","filtercoffee"],[1272913,40,15,1,"HIDDEN GEM FOR THE CRISPIEST DOSA IN BANGALORE","DQYi07pETyo","bangalorecafe"],[1262425,60,18,1,"These Two Engineers Dropped IT To Open Jayanagars Popular Ti","DCOzjSnSSuG","bengalurucafe"],[1035048,15,22,0,"@thatcouplewhoexplore","CgPb7beId-v","cafesofbangalore"],[913856,27,22,0,"Bengaluru morning rituals.","DLxj4bfO17o","bengalurucafe"],[821407,21,8,1,"Andhra mutton Dum biryani","DYlbD9xv53u","bangalorecafe"],[782834,35,13,0,"Anna Where tradition meets Taste","Dddu0UntvEW","filtercoffee"],[752430,29,21,0,"Woofs & brews","DPHH60AD_0c","bangalorecafe"],[719912,34,19,0,"Authentic Japanese Food In Namma Bangalore","DT1_EkBgUjt","bangalorecafe"],[716612,52,15,0,"14 Newest restaurants in #bengaluru - Aug25","DNxi4d9ZGIA","bangalorecafe"],[649942,5,11,null,"..","DapBaU-vJge","bengalurucafe"],[602264,53,18,1,"Bonjour Bengaluru","DTSmUCxkpOC","bangalorecafe"],[592459,27,13,0,"**Cafe for Sale Bangalore**","DZW7cvfsB63","bangalorecafe"],[564492,49,18,0,"Yusuf Bhai rates Bangalores OGs!","DfhWG8aTQ6N","bangalorefood"],[553900,16,8,0,"Puiliogare on my plate ! Enough said","DJ0efqyPHS7","bengalurucafe"],[516225,25,18,1,"Bengaluru to Gold mine Cafe Road Trip !","DF2jEvGy62B","cafesofbangalore"],[505346,63,17,1,"Unlimited Veg & Non-Veg Meals at Yelahanka!","Dd6OwripzX1","bangalorefood"],[428303,8,18,1,"Bengalurus vegetarian food scene is evolving, and its not ju","DfhXhOLvKia","bangalorefood"],[416490,32,14,0,"Impromptu mornings","DaxH10ct5Ck","filtercoffee"],[397696,27,21,0,"Mini Pondicherry in Bengaluru serving scrumptious Food","DS5IVSYEnxm","cafesofbangalore"],[395597,12,11,1,"Nyebut kopi aroma nusantara enak podo karo ibadah","DeTYMAKBPJU","filtercoffee"],[379021,126,19,1,"Ive been on the fence about fixing this coffee dripper.","DcGnztftFbi","filtercoffee"],[365121,40,13,null,"Five must visit cafs in Jayanagar and J.P. Nagar in Bengalur","DGh3E3wvLKE","cafesofbangalore"],[364382,9,18,0,"This authentic Japanese restaurant in Bengaluru feels like i","DSSQ3eTkiFR","bengalurucafe"],[350323,19,17,0,"One of the Best Bistro Cafe in Namma Bengaluru","DEuW07gvOmb","bengalurucafe"],[346576,16,14,1,"Follow then Comment Coffee for the steps i followed.","Dd5-1fUBoH7","filtercoffee"],[344617,28,12,0,"Caf Style Filter Coffee at Home | Hyderabad Coffee Lovers","Daw7sxxT3br","filtercoffee"],[339387,8,19,1,"#nonsponsored Bathed in natural sunlight and surrounded by l","DDZo2X9zeG1","cafesofbangalore"],[333356,16,11,0,"A soulful South Indian cafe in Delhi blending taste with tim","DcxhM3sxSXR","filtercoffee"],[326613,60,10,1,"Best Dosa | Best Idli Vada | Madras Meals | Punjabi Thali | ","DbxD9YaobM1","filtercoffee"],[321030,20,10,1,"Nostalgic BENGALURU CAFE in","DQip2vyEgeK","bengalurucafe"],[311723,63,19,1,"","DdBbRTvsuqk","bangalorefood"],[307930,67,20,1,"Tag your filter coffee partner","DbYU5JQSBE9","filtercoffee"],[302077,13,20,1,"Your coffee loyalty just got better","DdrHtcavtsr","bangalorecafe"],[301376,47,11,1,"Union Minister Jyotiraditya Scindia shared a video on Instag","Ddnm49Gyrqe","filtercoffee"],[297466,13,20,0,"@suvai.coffee","Ddtw1VVTMCJ","cafesofbangalore"],[282051,36,11,1,"Snack finds that deserve a spot in your cart!","DeMXPc4R-wJ","bangalorefood"],[279148,14,19,1,"Iyengar Bakery cake supremacy!","DeEzQzRP1Zk","bangalorefood"],[267264,19,10,0,"","DdGBcCfs5h0","filtercoffee"],[258270,74,20,1,"Viral Beef Smash Burger is here at Bangalore @unoplates","DdHHMoxJbOM","bangalorefood"],[258016,46,17,1,"BEST ROLLS NEAR MANYATA TECH PARK!","Dc8d6ELyITn","bangalorefood"],[244811,30,12,null,"A 33-year-old man was arrested by Seshadripuram police for a","DLrRodqSkqx","bengalurucafe"],[244544,24,16,0,"Craving for some authentic Bangalore styled kaara dosas with","C4aUVaRro-H","bangalorecafe"],[224965,41,17,0,"[pin] Tollywood Cafe 2.0 CKB Layout Marathahalli Bangalore","Dbao5vbhLvP","bangalorecafe"],[223541,24,17,1,"One of Tamil Nadus most iconic filter coffees just 40 km fro","Db266wLtpbW","filtercoffee"],[222684,181,21,1,"A low-intensity blast rocked Rameshwaram Cafe in Bengaluru's","C4GP8xPyVhF","bengalurucafe"],[201693,8,18,0,"Peace","DVB7BDBk_Vo","cafesofbangalore"],[196663,44,13,0,"Protein in chaat? Had to see what the hype was about","DcLFJjTzZTQ","bangalorefood"],[195457,28,14,0,"Save this place !!","DWTPzi8Dw83","cafesofbangalore"],[190104,81,19,0,"[pin] Mysore dining hall, Sahakarnagar","DdjVMSzTr3T","bangalorefood"],[188530,13,16,0,"UNDOUBTEDLY, THE BEST BENNE DOSA IN TOWN","DXEevFkjJUl","filtercoffee"],[186833,46,18,1,"Who doesnt love a good broasted chicken?","DebHvoEyyGY","bangalorefood"],[185348,7,18,0,"Meghana Biryani + Corner House = Bangalore core","DeHPYfXJ_tg","bangalorefood"],[175815,69,8,1,"Hujan turun, suasana berubah. Tapi ada satu hal yang nggak b","DaXhQM8qPxD","filtercoffee"],[170483,15,19,1,"Perfect way to start evenings with nam mane style belladh co","DWbiYJay1jy","filtercoffee"],[169730,60,22,0,"@bengalurucafe.official is all set to open in Namma Malleshw","DI9StwDzi2k","bengalurucafe"],[167492,19,8,0,"Restaurant with Average Food, but Vibes","DLq3xoAzl4X","cafesofbangalore"],[162900,11,18,1,"Cafe that turns 100x pretty when it rains","CumQsZlgJYK","cafesofbangalore"],[162687,43,16,1,"Bangalores dum game is strong!","Ddi83koTYSl","bangalorefood"],[160628,7,21,0,"South indian food supremacy","Db_JkTrPtbw","filtercoffee"],[159522,49,10,0,"[pin] CHANDRA LAYOUT, BANGALORE KUNAFA LOVERS, YOU NEED TO TRY THI","Dcx-DkGixtX","bangalorefood"],[156963,21,18,0,"WFH, but always taken care of.","Dcvt50xzA7Y","filtercoffee"],[156547,22,22,1,"Lessgooo to @cornerhouseicecreams","DUgPefdCG3G","bangalorecafe"],[156003,52,6,0,"Get 8 FREE COFFEES at Australias biggest coffee festival! __","Dfa9K7Qh1aU","filtercoffee"],[154943,19,22,0,"Coffee date with dad","DdhCw3dpvZn","filtercoffee"],[154350,12,20,1,"Our kind of memories","DeKDKZ8PFon","bangalorefood"],[151803,27,12,0,"The Ultimate Hangout for Dogs in Bangalore!","DYJhGgAMTJM","bangalorecafe"],[148835,30,19,1,"Coconut Softy","DZKrA7jAnlv","bangalorecafe"],[135633,27,16,0,"Bangalore night-outs bore aagideya?","DeOzC3gsvEJ","bangalorecafe"],[129855,58,20,1,"Wilson Garden has a NEW spot for all the dry fruit lovers!","DdEinQhT53W","bangalorefood"],[128829,72,21,0,"Crispy golden Masala Dosa or Masale Dosai a fermented rice a","Ddjiq7WxAx1","bangalorefood"],[128480,24,18,0,"These cafs in Indira Nagar have an amazing vibe","DNQWCQozF_t","cafesofbangalore"],[125225,10,19,0,"theres always room for dessert..","DQrUd-lCfLX","bangalorecafe"],[121914,11,11,0,"If you never tried basque cheesecake trust me this is the pl","DQYexFYEwzE","cafesofbangalore"],[119514,12,7,0,"What's Diwali without a cup of FILTER COFFEE?","DfdpgwvO2OC","filtercoffee"],[118168,76,17,0,"MOMO WARS HSR Layout Edition!","Ddq0Mc0z48X","bangalorefood"],[115264,75,18,0,"Fresh seafood in Bangalore thats actually worth the drive","DfpI_5FBg4h","bangalorefood"],[114863,60,18,1,"45 YEARS ONE LEGENDARY HONEY CAKE.","DfUd-3-xHSD","bangalorefood"],[112534,40,7,1,"3AM BIRYANI IN BANGALORE! correct loaction in pinned comment","Dd2oWzXJBeD","bangalorefood"],[107766,53,17,0,"One of the authentic places for Punjabi good","DejhrcSPM7R","bangalorefood"],[106505,18,14,0,"Whats your favorite breakfast spot in the city?","C-HxQ8MOWFn","bengalurucafe"],[104286,135,5,0,"Filter coffee time. Good memories. Happy time#filtercoffee #","Dfazk1ERGWx","filtercoffee"],[102556,34,7,1,"Open, Kawah cafe.","DfqhXzOzpvO","filtercoffee"],[98678,17,19,0,"#filtercoffee #coffee #coffeelovers","DZSXegRJ8gB","filtercoffee"],[97741,9,17,0,"New in town! Details","C2zgI--og_m","bengalurucafe"],[96996,20,20,0,"[pin] Burger & Strawberries - Church Street","DfmufCBzDW8","bangalorefood"],[94120,12,20,0,"Your coffee date at the prettiest house in Bangalore","DeHbrBYJJQx","bangalorecafe"],[92318,39,13,0,"hehe enjoying the day!!!","DOp7t5zEq4F","bangalorecafe"],[91279,56,21,0,"Another cafe, more hype. But does Subko live up to it? #bang","DKkI3xzPQss","bangalorecafe"],[87493,21,20,0,"Bangalores favorite 24/7 escape","DWRYliFEVJ1","cafesofbangalore"],[84042,21,19,1,"Hidden gem of Bengaluru Read","CqNrD_jj6xe","cafesofbangalore"],[83628,9,7,null,"Bangalore Dump","Cy2FgcRobDX","bangalorecafe"],[80703,8,18,0,"Just another Sunday in Greece (in Bangalore)","Cgjk3WBjENg","cafesofbangalore"],[77414,30,19,1,"Location:Justbe cafe ( aramane nagar) Bengaluru","CMcQ2CjHQnI","bengalurucafe"],[75076,38,16,0,"[pin] Stellar Cafe, Bangalore","DXT72b6zSyK","cafesofbangalore"],[71517,45,16,0,"If youre a smash burger fan and havent tried @slyys.blr yet,","Debq0L3qInV","bangalorefood"],[68810,51,14,1,"Day 7/12 - Finally Coimbatore","Db2nHD7y6py","filtercoffee"],[68392,73,17,1,"Ghar Par Strong & Frothy Filter Coffee Kaise Banayein? | Che","DewXHqlMCeh","filtercoffee"],[64200,24,16,0,"Hidden cafe in Bangalore","DZ2HfsPh3Wl","bangalorecafe"],[64071,51,0,0,"Bangalore so raha tha, aur hum biryani ke sapne poore kar ra","DfAgzSQTgBW","bangalorefood"],[63538,60,9,1,"Mysore Maharaja Jaggery Filter Coffee","DcNL3zspfqR","filtercoffee"],[60730,22,21,0,"PURRed @Charlie's - The CAT Cafe","CktL98UtSxG","bengalurucafe"],[59096,68,17,0,"Malayali breakfast for my last day at Bangalore devoured it.","Ddv_juyyybX","bangalorefood"],[55122,15,18,0,"[pin] AFTERTASTE COFFEE HOUSE","DePLB-NzQ8f","bangalorefood"],[50846,74,19,0,"Chutney Podi For Idli And Dosai | Bengaluru Cafe Inspired Ch","CguA2v-JNZS","bengalurucafe"],[48162,13,7,0,"Not just the tea ! The cup is edible too ! Check it out ! @a","CkpHdphjogE","cafesofbangalore"],[48129,43,21,1,"BANGALORE, WE FOUND ANOTHER HIDDEN GEM!","DePQe6Ez3RI","bangalorefood"],[46749,42,17,1,"Welcome to The Grill House Bangalores Ultimate Steak & Sizzl","DJl88eYTXgG","bangalorecafe"],[41224,18,17,0,"[pin] Check my comment for the exact location","DPa74TzjBs7","bangalorecafe"],[39241,61,14,0,"Part 7 of must visit cafs in Bengaluru:","DWvor8DiB6o","bengalurucafe"],[36482,90,18,0,"Lazy Sunday Afternoons | Episode 33: A Hidden Gem Blooming I","DFSaa2fyWe_","cafesofbangalore"],[36432,32,16,0,"[pin] The Pizza Artist New outlet in Brookfield | Also in HSR. If ","DcNBvCXJ78v","bangalorefood"],[35784,21,12,0,"[pin] Bengaluru cafe, Jayanagara","DQyUuLND8-P","bengalurucafe"],[32592,14,19,0,"Uploading After 3 months!","CkTMD0DKzRD","cafesofbangalore"],[30924,22,2,0,"Loved the vibe of this place.","Cr4BjlZhKhl","cafesofbangalore"],[28773,10,23,1,"Love at first bite","COdbEc6lO6b","cafesofbangalore"],[28146,17,22,1,"I bend the Knee @instagram","CiLDCMIg-RO","bengalurucafe"],[27348,9,10,0,"Home is wherever we are with food","Coq7UV0p2P5","bengalurucafe"],[26435,8,9,0,"Filter coffee lovers, assemble","Dcz8PIBBJSM","filtercoffee"],[25134,14,18,0,"Toit Bangalore","Cd3E5Aghflk","cafesofbangalore"],[25095,10,20,1,"Found the kind of cafe you dream about on rainy days, with w","DQ1tZtfCSRO","cafesofbangalore"],[24581,12,18,0,"Tell a friend to tell a friend","DNGCXTlSCKB","cafesofbangalore"],[23705,16,22,0,"@apexel.in Kase 135mm Portrait Mobile Phone Lens","CU-bzp0o5Ya","cafesofbangalore"],[23261,12,17,0,"POV : Me from his lens @_96kush_","C37kt4SPy1I","bengalurucafe"],[22146,13,9,0,"This place? straight out of a pinterest board","DXTIpookhVG","cafesofbangalore"],[21532,23,1,0,"Filter coffee-na namma ooru feel-u dhan!","Dc1njyuRVxa","filtercoffee"],[16497,59,10,0,"The Christmas magic has begun at @thedailybeanbangalore..","CXc0F88A6fi","cafesofbangalore"],[11977,63,0,0,"[pin] Champaca Bookstore, Bangalore !!","ChDMEamO8xt","bengalurucafe"],[11045,39,11,0,"#adiyogi #fyp #bangalorecafe #rameshwaramcafe #explore.","DZ1QeMZT9Ep","bangalorecafe"],[10871,19,21,0,"[pin] Lazy Suzy, Indiranagar.","CnhaTE1haCg","cafesofbangalore"],[8473,55,22,1,"A cafe with 8 ball pool, go-karting, foosball, food and full","DKFUqDazawR","bengalurucafe"],[6916,8,17,0,"Adding this place to my ill keep coming back here list","DYwrAh-z-Hj","bengalurucafe"],[5002,15,10,1,"Customer ne DM kiya: menu? timing? table?","DftYxSrsc4b","bangalorecafe"],[3846,25,11,0,"COMMENT FOR THE LOCATION","DWatQxrS2b0","bengalurucafe"]];
+
+</script>
+<script>
+/* Reel Intel Studio: a browser only agent pipeline. Keys never leave the browser except to the providers. */
+(() => {
+const $ = (id) => document.getElementById(id);
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} } };
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const fmt = (n) => n == null ? '' : Math.round(n).toLocaleString('en-IN');
+const short = (n) => n == null ? '' : n >= 1e7 ? (n/1e7).toFixed(1)+' cr' : n >= 1e5 ? (n/1e5).toFixed(1)+' lakh' : fmt(n);
+const el = (tag, attrs = {}, kids = []) => { const e = document.createElement(tag); for (const [k,v] of Object.entries(attrs)) { if (k === 'text') e.textContent = v; else if (k === 'class') e.className = v; else e.setAttribute(k, v); } (Array.isArray(kids) ? kids : [kids]).forEach(c => c != null && e.append(c)); return e; };
+// emoji safe text: never send half an emoji (a lone surrogate breaks the JSON body)
+const wf = (s) => { s = String(s == null ? '' : s); return typeof s.toWellFormed === 'function' ? s.toWellFormed() : s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '�'); };
+const cut = (s, n) => Array.from(String(s || '')).slice(0, n).join('');
+const MOTION = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(node, to, ms = 900, suffix = ''){
+  if (!MOTION() || !isFinite(to)) { node.textContent = fmt(to) + suffix; return; }
+  const t0 = performance.now(); const step = (t) => { const p = Math.min(1, (t - t0) / ms); node.textContent = fmt(to * (1 - Math.pow(1 - p, 3))) + suffix; if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+}
+
+/* ---------------- settings ---------------- */
+const KEYS = ['k-apify','k-claude','k-gemini'];
+const MODELS = ['m-claude','m-gtext','m-gimage','m-gtts'];
+const FIELDS = ['biz','city','niche','known','tags','facts','nReels','dataSrc','perTag','writerProv','criticProv','visualSrc','voiceSrc','voiceName','mode','scriptIn'];
+const EDIT = () => $('mode').value === 'edit';
+document.querySelectorAll('input[name=modeR]').forEach(r => r.addEventListener('change', () => { $('mode').value = r.value; saveSettings(); toggleUploads(); }));
+function loadSettings(){
+  if (store.get('ris-remember') === '1') { $('k-remember').checked = true; KEYS.forEach(k => { const v = store.get('ris-'+k); if (v) $(k).value = v; }); }
+  MODELS.concat(FIELDS).forEach(k => { const v = store.get('ris-'+k); if (v !== null && v !== '') $(k).value = v; });
+  toggleUploads(); hint();
+}
+function saveSettings(){
+  if ($('k-remember').checked) { store.set('ris-remember','1'); KEYS.forEach(k => store.set('ris-'+k, $(k).value.trim())); }
+  else { store.del('ris-remember'); KEYS.forEach(k => store.del('ris-'+k)); }
+  MODELS.concat(FIELDS).forEach(k => store.set('ris-'+k, $(k).value));
+  hint();
+}
+FIELDS.forEach(k => $(k).addEventListener('change', () => { saveSettings(); toggleUploads(); }));
+function toggleUploads(){
+  $('uploadMediaWrap').hidden = $('visualSrc').value !== 'upload'; $('uploadVoiceWrap').hidden = $('voiceSrc').value !== 'upload';
+  const ed = EDIT(); $('scriptWrap').hidden = !ed; document.querySelectorAll('.agentOnly').forEach(e => e.hidden = ed);
+  document.querySelectorAll('input[name=modeR]').forEach(r => r.checked = r.value === $('mode').value);
+  $('runBtn').textContent = ed ? 'Make my reel' : 'Run the agent team'; hint();
+}
+function hint(){
+  const need = needs(); const miss = need.filter(k => !$(k).value.trim());
+  $('runHint').textContent = miss.length ? 'Missing: ' + miss.map(k => ({'k-apify':'Apify token','k-claude':'Claude key','k-gemini':'Gemini key'})[k]).join(', ') + '. Open API keys and models.' : 'Ready. Keys stay in this browser.';
+}
+function needs(){
+  const n = new Set();
+  if (EDIT()) { if ($('visualSrc').value === 'ai' || $('voiceSrc').value === 'ai') n.add('k-gemini'); return [...n]; }
+  if ($('dataSrc').value === 'apify') n.add('k-apify');
+  if ($('writerProv').value === 'claude' || $('criticProv').value === 'claude') n.add('k-claude');
+  if ($('writerProv').value === 'gemini' || $('criticProv').value === 'gemini' || $('visualSrc').value === 'ai' || $('voiceSrc').value === 'ai') n.add('k-gemini');
+  return [...n];
+}
+$('openKeys').addEventListener('click', () => $('keysDlg').showModal());
+$('keysDlg').addEventListener('close', saveSettings);
+KEYS.forEach(k => $(k).addEventListener('input', hint));
+
+/* ---------------- usage ---------------- */
+const U = { t0: 0, reels: 0, claude: 0, gemini: 0, images: 0, apify: 0, timer: null, liveC: 0, liveG: 0 };
+const mmss = (s) => s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s';
+function usage(){ $('u-time').textContent = U.t0 ? mmss(Math.round((Date.now()-U.t0)/1000)) : '0 s'; $('u-reels').textContent = U.reels; $('u-claude').textContent = fmt(U.claude + U.liveC); $('u-gemini').textContent = fmt(U.gemini + U.liveG); $('u-images').textContent = U.images; $('u-apify').textContent = U.apify.toFixed(2); }
+
+/* ---------------- providers ---------------- */
+let STOP = false;
+// read a Server Sent Events stream line by line
+async function readSSE(r, onData){
+  const reader = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true }); let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line.startsWith('data:')) continue; const d = line.slice(5).trim(); if (!d || d === '[DONE]') continue;
+      let ev; try { ev = JSON.parse(d); } catch(e) { continue; } onData(ev);
+    }
+  }
+}
+async function claude(prompt, system, maxTokens = 4000, lv, asJSON){
+  const key = $('k-claude').value.trim(); if (!key) throw new Error('Claude key missing. Add it under API keys and models, or switch the role to Gemini.');
+  const model = $('m-claude').value.trim();
+  const req = { model, max_tokens: maxTokens, stream: true, system: wf(system), messages: [{ role: 'user', content: wf(prompt) }] };
+  const body = JSON.stringify(req);
+  lv && lv.log('Sending ' + fmt(prompt.length) + ' characters to Claude (' + model + ')');
+  let r;
+  for (let a = 0; a < 3; a++) {
+    r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body });
+    if (r.ok || ![429, 500, 502, 503, 529].includes(r.status) || a === 2) break;
+    lv && lv.log('Claude is busy (' + r.status + '), trying again in ' + (3 * (a + 1)) + ' s'); await sleep(3000 * (a + 1));
+  }
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error('Claude: ' + (j.error && j.error.message || r.status)); }
+  lv && lv.start('Claude is writing');
+  let text = '', inTok = 0, outTok = 0;
+  await readSSE(r, (ev) => {
+    if (ev.type === 'message_start') inTok = ev.message?.usage?.input_tokens || 0;
+    else if (ev.type === 'content_block_delta' && (ev.delta?.type === 'text_delta' || ev.delta?.type === 'input_json_delta')) { const t = ev.delta.text ?? ev.delta.partial_json ?? ''; text += t; lv && lv.add(t); U.liveC = Math.round(text.length / 3.6); }
+    else if (ev.type === 'message_delta') outTok = ev.usage?.output_tokens || outTok;
+    else if (ev.type === 'error') throw new Error('Claude: ' + (ev.error?.message || 'stream error'));
+  });
+  U.liveC = 0; U.claude += inTok + outTok; usage();
+  lv && lv.log('Claude answered: ' + fmt(outTok || Math.round(text.length / 3.6)) + ' tokens out, ' + fmt(inTok) + ' in');
+  return text;
+}
+const GURL = (m, method = 'generateContent', extra = '') => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m.replace(/^models\//,''))}:${method}?${extra}key=${encodeURIComponent($('k-gemini').value.trim())}`;
+async function gemini(prompt, system, json = true, lv){
+  if (!$('k-gemini').value.trim()) throw new Error('Gemini key missing. Add it under API keys and models.');
+  const model = $('m-gtext').value.trim();
+  const body = { contents: [{ role: 'user', parts: [{ text: wf(prompt) }] }], generationConfig: json ? { responseMimeType: 'application/json' } : {} };
+  if (system) body.systemInstruction = { parts: [{ text: wf(system) }] };
+  lv && lv.log('Sending ' + fmt(prompt.length) + ' characters to Gemini (' + model + ')');
+  let r;
+  for (let a = 0; a < 3; a++) {
+    r = await fetch(GURL(model, 'streamGenerateContent', 'alt=sse&'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    if (r.ok || ![429, 500, 502, 503].includes(r.status) || a === 2) break;
+    lv && lv.log('Gemini is busy (' + r.status + '), trying again in ' + (4 * (a + 1)) + ' s'); await sleep(4000 * (a + 1));
+  }
+  if (!r.ok) { const j = await r.json().catch(() => ({})); const e0 = Array.isArray(j) ? j[0] : j; throw new Error('Gemini: ' + (e0 && e0.error && e0.error.message || r.status)); }
+  lv && lv.start('Gemini is writing');
+  let text = '', tok = 0;
+  await readSSE(r, (ev) => {
+    if (ev.error) throw new Error('Gemini: ' + ev.error.message);
+    const t = ((ev.candidates || [])[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+    if (t) { text += t; lv && lv.add(t); U.liveG = Math.round(text.length / 3.6); }
+    if (ev.usageMetadata && ev.usageMetadata.totalTokenCount) tok = ev.usageMetadata.totalTokenCount;
+  });
+  U.liveG = 0; U.gemini += tok; usage();
+  lv && lv.log('Gemini answered: ' + fmt(tok) + ' tokens in total');
+  return text;
+}
+async function llm(prov, prompt, system, lv){ return prov === 'claude' ? claude(prompt, system, 6000, lv, false) : gemini(prompt, system, true, lv); }
+// fixes the usual AI JSON slips: a quote inside a sentence, a raw line break, a trailing comma
+function repairJSON(s){
+  let out = '', inStr = false, esc = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (!inStr) { if (c === '"') inStr = true; out += c; continue; }
+    if (esc) { out += c; esc = false; continue; }
+    if (c === '\\') { out += c; esc = true; continue; }
+    if (c === '\n') { out += '\\n'; continue; }
+    if (c === '\r' || c === '\t') { out += ' '; continue; }
+    if (c === '"') { let j = i + 1; while (j < s.length && /\s/.test(s[j])) j++; if (j >= s.length || /[,:}\]]/.test(s[j])) { inStr = false; out += c; } else out += '\\"'; continue; }
+    out += c;
+  }
+  return out.replace(/,\s*([}\]])/g, '$1');
+}
+function parseJSON(t){
+  t = String(t).replace(/```(?:json)?/gi, '');
+  const s = t.indexOf('{'), e = t.lastIndexOf('}');
+  if (s < 0 || e < s) throw new Error('The AI did not return JSON. Raw answer is shown below.');
+  const body = t.slice(s, e + 1); let d;
+  try { d = JSON.parse(body); } catch(err) { try { d = JSON.parse(repairJSON(body)); } catch(e2) { throw err; } }
+  const ks = d && typeof d === 'object' ? Object.keys(d) : [];
+  if (ks.length === 1 && !['scripts','reviews','remove','patterns','hashtags'].includes(ks[0])) { const v = d[ks[0]]; if (v && typeof v === 'object' && !Array.isArray(v)) return v; if (typeof v === 'string' && v.trim().startsWith('{')) { try { return parseJSON(v); } catch(e3) {} } }
+  return d;
+}
+const hasKey = (p) => !!$(p === 'claude' ? 'k-claude' : 'k-gemini').value.trim();
+async function llmJSON(prov, prompt, system, lv, tries = 2){
+  const other = prov === 'claude' ? 'gemini' : 'claude';
+  try { return await llmJSON1(prov, prompt, system, lv, tries); }
+  catch(e) {
+    if (STOP || !hasKey(other)) throw e;
+    lv && lv.log((prov === 'claude' ? 'Claude' : 'Gemini') + ' could not finish (' + cut(e.message, 110) + '). Handing this step to ' + (other === 'claude' ? 'Claude' : 'Gemini') + '.');
+    return await llmJSON1(other, prompt, system, lv, tries);
+  }
+}
+async function llmJSON1(prov, prompt, system, lv, tries = 2){
+  let last;
+  for (let i = 0; i < tries; i++) {
+    const raw = await llm(prov, prompt + (i ? '\n\nReturn ONLY valid JSON, no other text.' : ''), system, lv);
+    last = raw;
+    try { const data = parseJSON(raw); lv && lv.log('Checked the answer: valid JSON'); return { data, raw }; }
+    catch(e) { if (i === tries - 1) { const er = new Error(e.message); er.raw = raw; throw er; } lv && lv.log('Answer was not clean JSON, asking again'); }
+  }
+  throw new Error('No JSON: ' + last);
+}
+
+async function geminiImage(prompt){
+  prompt = wf(prompt); const m = $('m-gimage').value.trim();
+  if (/imagen/i.test(m)) {
+    const r = await fetch(GURL(m, 'predict'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ instances: [{ prompt }], parameters: { sampleCount: 1, aspectRatio: '9:16' } }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('Image: ' + (j.error && j.error.message || r.status));
+    const p = (j.predictions||[])[0]; if (!p) throw new Error('Image: no picture returned');
+    U.images++; usage(); return 'data:' + (p.mimeType || 'image/png') + ';base64,' + p.bytesBase64Encoded;
+  }
+  const attempt = async (withRatio) => {
+    const gc = { responseModalities: ['IMAGE', 'TEXT'] }; if (withRatio) gc.imageConfig = { aspectRatio: '9:16' };
+    const r = await fetch(GURL(m), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: gc }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error('Image: ' + (j.error && j.error.message || r.status)); e.status = r.status; throw e; }
+    U.gemini += (j.usageMetadata && j.usageMetadata.totalTokenCount) || 0;
+    const part = ((j.candidates||[])[0]?.content?.parts || []).find(p => p.inlineData || p.inline_data);
+    if (!part) throw new Error('Image: the model returned no picture (it may have refused the prompt).');
+    const d = part.inlineData || part.inline_data; U.images++; usage();
+    return 'data:' + (d.mimeType || d.mime_type || 'image/png') + ';base64,' + d.data;
+  };
+  try { return await attempt(true); } catch(e) { if (e.status === 400) return attempt(false); throw e; }
+}
+async function geminiTTS(text, voice){
+  text = wf(text); const body = { contents: [{ role: 'user', parts: [{ text: text }] }],
+    generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } };
+  const r = await fetch(GURL($('m-gtts').value.trim()), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('Voice: ' + (j.error && j.error.message || r.status));
+  const d = ((j.candidates||[])[0]?.content?.parts || []).find(p => p.inlineData)?.inlineData; if (!d) throw new Error('Voice: no audio returned');
+  U.gemini += (j.usageMetadata && j.usageMetadata.totalTokenCount) || 0; usage();
+  const rate = +((d.mimeType || '').match(/rate=(\d+)/) || [0, 24000])[1];
+  const bin = atob(d.data); const pcm = new Int16Array(bin.length / 2);
+  for (let i = 0; i < pcm.length; i++) { const lo = bin.charCodeAt(2*i), hi = bin.charCodeAt(2*i+1); let v = (hi << 8) | lo; if (v >= 32768) v -= 65536; pcm[i] = v; }
+  return pcmToWav(pcm, rate);
+}
+function pcmToWav(pcm, rate){
+  const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0,'RIFF'); v.setUint32(4, 36 + pcm.length*2, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,pcm.length*2,true);
+  for (let i = 0; i < pcm.length; i++) v.setInt16(44 + i*2, pcm[i], true);
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+/* ---------------- check keys ---------------- */
+$('testKeys').addEventListener('click', async () => {
+  const out = [];
+  $('testOut').textContent = 'Checking...';
+  if ($('k-claude').value.trim()) {
+    try {
+      const r = await fetch('https://api.anthropic.com/v1/models?limit=100', { headers: { 'x-api-key': $('k-claude').value.trim(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' } });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || r.status);
+      const ids = (j.data || []).map(m => m.id); $('claudeModels').replaceChildren(...ids.map(i => el('option', { value: i })));
+      const pick = ids.find(i => /sonnet/i.test(i)) || ids[0]; if (pick) $('m-claude').value = pick;
+      out.push('Claude ok: ' + (pick || 'no models'));
+    } catch(e) { out.push('Claude: ' + e.message); }
+  }
+  if ($('k-gemini').value.trim()) {
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + encodeURIComponent($('k-gemini').value.trim()));
+      const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || r.status);
+      const ms = (j.models || []).map(m => ({ id: m.name.replace(/^models\//,''), meth: m.supportedGenerationMethods || [] }));
+      $('gemModels').replaceChildren(...ms.map(m => el('option', { value: m.id })));
+      const ver = (id) => { const v = id.match(/(\d+(?:\.\d+)?)/); return v ? parseFloat(v[1]) : 0; };
+      const rank = (a, b) => (ver(b.id) - ver(a.id)) || ((/preview|exp/.test(a.id) ? 1 : 0) - (/preview|exp/.test(b.id) ? 1 : 0));
+      const gen = ms.filter(m => m.meth.includes('generateContent'));
+      const text = gen.filter(m => /flash/.test(m.id) && !/image|tts|audio|live|embed|lite|thinking|robotics|computer/.test(m.id)).sort(rank)[0];
+      const img = gen.filter(m => /image/.test(m.id) && /flash|pro/.test(m.id)).sort(rank)[0] || ms.filter(m => /imagen/.test(m.id) && m.meth.includes('predict')).sort(rank)[0];
+      const tts = gen.filter(m => /tts/.test(m.id) && /flash/.test(m.id)).sort(rank)[0] || gen.filter(m => /tts/.test(m.id)).sort(rank)[0];
+      if (text) $('m-gtext').value = text.id; if (img) $('m-gimage').value = img.id; if (tts) $('m-gtts').value = tts.id;
+      out.push('Gemini ok: ' + [text?.id, img?.id, tts?.id].filter(Boolean).join(', '));
+    } catch(e) { out.push('Gemini: ' + e.message); }
+  }
+  if ($('k-apify').value.trim()) {
+    try { const r = await fetch('https://api.apify.com/v2/users/me?token=' + encodeURIComponent($('k-apify').value.trim())); const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || r.status); out.push('Apify ok: ' + (j.data?.username || 'signed in')); }
+    catch(e) { out.push('Apify: ' + e.message); }
+  }
+  $('testOut').textContent = out.join(' | ') || 'Add at least one key first.';
+});
+
+/* ---------------- step UI ---------------- */
+const STEPS = [
+  ['scout','Scout','Collects real reels from 5 hashtags','Apify robot'],
+  ['analyst','Analyst','Cleans the data, code computes the numbers, AI explains the patterns','Claude'],
+  ['writer','Writer','Writes reel scripts from the patterns','Claude'],
+  ['critic','Critic','A second AI scores each script and lists fixes','Gemini'],
+  ['revise','Writer, revision','Applies the critic\'s fixes','Claude'],
+  ['visuals','Visuals','Makes one vertical picture per shot','Gemini image'],
+  ['voice','Voice','Reads each final script aloud','Gemini voice'],
+  ['editor','Editor','Cuts pictures, voice and captions into finished reels','Your browser']
+];
+const S = {};
+const ORDER = STEPS.map(s => s[0]);
+function buildPipe(){
+  const pipe = $('pipe'); pipe.hidden = false;
+  const nodes = STEPS.map(([id, name], i) => { const b = el('button', { type: 'button', class: 'pn', 'data-id': id, title: name }, [el('i', { text: String(i + 1) }), el('span', { text: ['Scout','Analyst','Writer','Critic','Revise','Visuals','Voice','Editor'][i] })]); b.addEventListener('click', () => S[id] && S[id].card.scrollIntoView({ behavior: MOTION() ? 'smooth' : 'auto', block: 'start' })); return b; });
+  pipe.replaceChildren(el('div', { class: 'pn-row' }, nodes), el('div', { class: 'pbar' }, [el('b', { id: 'pfill' })]), el('div', { class: 'pnow', id: 'pnow', text: 'Starting the agent team' }));
+}
+function setHH(){ const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); }
+addEventListener('resize', setHH);
+function pipeUpdate(){
+  const done = ORDER.filter(id => /ok|skip/.test(S[id].state)).length;
+  const fill = $('pfill'); if (fill) fill.style.width = (done / ORDER.length * 100) + '%';
+  ORDER.forEach(id => { const n = document.querySelector('.pn[data-id="' + id + '"]'); if (n) n.className = 'pn ' + (S[id].state || 'wait'); });
+}
+function now(t){ const n = $('pnow'); if (n) n.textContent = t; }
+function makeCard(id, i){
+  const [, name, desc, tool] = STEPS[i];
+  const pill = el('span', { class: 'pill st-wait', text: 'Waiting' });
+  const sub = el('small', { text: desc + ' · ' + tool });
+  const head = el('div', { class: 'step-h' }, [el('div', { class: 'step-n', text: String(i + 1) }), el('div', {}, [el('h3', { text: name }), sub]), pill]);
+  const body = el('div', { class: 'step-b' });
+  const card = el('article', { class: 'step', id: 'step-' + id }, [el('div', { class: 'shim', 'aria-hidden': 'true' }), head, body]);
+  S[id] = { card, pill, body, sub, desc, tool, name, state: 'wait', live: null };
+  return card;
+}
+function buildSteps(show){
+  const box = $('steps'); box.replaceChildren(); buildPipe(); $('pipe').hidden = !show;
+  setHH();
+  STEPS.forEach(([id], i) => box.append(makeCard(id, i)));
+  pipeUpdate();
+}
+function resetFrom(id){
+  const k = ORDER.indexOf(id);
+  ORDER.slice(k).forEach(x => { const old = S[x].card; const nc = makeCard(x, ORDER.indexOf(x)); old.replaceWith(nc); });
+  document.querySelectorAll('.finale').forEach(f => f.remove());
+  pipeUpdate();
+}
+function setTool(id, tool){ S[id].sub.textContent = S[id].desc + ' · ' + tool; }
+function status(id, st, label, secs){
+  const s = S[id]; s.state = st; s.card.className = 'step ' + st; s.pill.className = 'pill st-' + st; s.pill.textContent = label + (secs != null ? ' · ' + mmss(secs) : '');
+  if (st === 'run') { s.card.scrollIntoView({ behavior: MOTION() ? 'smooth' : 'auto', block: 'start' }); now('Step ' + (ORDER.indexOf(id) + 1) + ' of 8: ' + s.name + ' is working'); }
+  pipeUpdate();
+}
+function detail(id, title, text){ const d = el('details', {}, [el('summary', { text: title }), el('pre', { text: typeof text === 'string' ? text : JSON.stringify(text, null, 2) })]); S[id].body.append(d); return d; }
+// the live box: an activity log with timestamps plus the AI's answer typing in real time
+function liveBox(id){
+  const s = S[id]; if (s.live) return s.live;
+  const say = el('b', { text: 'Getting ready' }), tok = el('span', { class: 'tok' });
+  const logEl = el('ol', { class: 'log' }), pre = el('pre', { class: 'stream' }); pre.hidden = true;
+  const box = el('div', { class: 'live' }, [el('div', { class: 'live-h' }, [el('span', { class: 'dots', 'aria-hidden': 'true' }, [el('i'), el('i'), el('i')]), say, tok]), logEl, pre]);
+  s.body.prepend(box); const t0 = Date.now();
+  const lv = {
+    n: 0, box,
+    log(msg){ logEl.append(el('li', {}, [el('time', { text: '+' + ((Date.now() - t0) / 1000).toFixed(1) + ' s' }), document.createTextNode(msg)])); logEl.scrollTop = logEl.scrollHeight; },
+    say(msg){ say.textContent = msg; },
+    start(label){ pre.hidden = false; pre.textContent = ''; this.n = 0; say.textContent = label; },
+    add(t){ pre.textContent += t; this.n += t.length; pre.scrollTop = pre.scrollHeight; tok.textContent = '~' + fmt(Math.round(this.n / 3.6)) + ' tokens'; },
+    end(failed){ box.classList.add(failed ? 'bad' : 'fin'); say.textContent = failed ? 'Stopped with an error' : 'Finished'; pre.hidden = true; }
+  };
+  s.live = lv; return lv;
+}
+async function runStep(id, fn){
+  if (STOP) throw new Error('Stopped');
+  const t = Date.now(); status(id, 'run', 'Working'); const lv = liveBox(id);
+  const tick = setInterval(() => { if (S[id].state === 'run') S[id].pill.textContent = 'Working · ' + mmss(Math.round((Date.now() - t) / 1000)); }, 500);
+  try { const r = await fn(lv); clearInterval(tick); lv.end(); status(id, 'ok', 'Done', Math.round((Date.now() - t) / 1000)); return r; }
+  catch(e) {
+    clearInterval(tick); lv.end(true); status(id, 'err', 'Failed');
+    const retry = el('button', { type: 'button', class: 'primary small', text: 'Retry from this step' }); retry.addEventListener('click', () => runPipeline(id));
+    S[id].body.append(el('div', { class: 'err-box' }, [el('p', { text: e.message }), el('p', { class: 'hint', text: 'Earlier steps are kept, nothing is paid for twice. You can switch the provider above before retrying.' }), retry]));
+    if (e.raw) detail(id, 'Raw answer', e.raw); throw e;
+  }
+}
+
+/* ---------------- stats (code decides the numbers) ---------------- */
+const CLAIM = /\b(hidden gem|must|best|viral|new|only|first|unique|secret|famous|popular|top|crispiest|cheapest|biggest)\b/i;
+const PIN = (t) => /^\s*(📍|\[pin\]|comment)/i.test(t || '');
+const median = (a) => { const s = a.filter(x => x != null && !isNaN(x)).sort((x, y) => x - y); if (!s.length) return null; const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : Math.round((s[m-1] + s[m]) / 2); };
+function normalise(items){
+  const seen = new Set(); const out = [];
+  for (const it of items) {
+    const key = it.shortCode || it.url || it.id; if (!key || seen.has(key)) continue; seen.add(key);
+    const views = it.videoPlayCount ?? it.videoViewCount ?? it.igPlayCount; if (views == null) continue;
+    const ts = it.timestamp ? new Date(it.timestamp) : null; const ist = ts ? new Date(ts.getTime() + 330 * 60000) : null;
+    const cap = (it.caption || '').trim(); const first = cut(cap.split('\n')[0].trim(), 160);
+    out.push({ url: it.url || ('https://www.instagram.com/reel/' + it.shortCode + '/'), creator: it.ownerUsername || '', views: +views, likes: it.likesCount >= 0 ? it.likesCount : null, comments: it.commentsCount ?? null, shares: it.sharesCount ?? null,
+      length: it.videoDuration != null ? +it.videoDuration : null, hour: ist ? ist.getUTCHours() : null, own: it.musicInfo ? it.musicInfo.uses_original_audio : (it['musicInfo.uses_original_audio'] ?? null), first, tag: (it.inputUrl || '').split('/').filter(Boolean).pop() || '' });
+  }
+  return out.sort((a, b) => b.views - a.views);
+}
+function computeStats(rows){
+  const g = (label, f) => { const s = rows.filter(f); return { group: label, reels: s.length, median_views: median(s.map(r => r.views)) }; };
+  return {
+    reels: rows.length, median_views: median(rows.map(r => r.views)), total_views: rows.reduce((a, r) => a + r.views, 0),
+    length: [g('Under 15 s', r => r.length < 15), g('15 to 30 s', r => r.length >= 15 && r.length < 30), g('30 to 60 s', r => r.length >= 30 && r.length < 60), g('Over 60 s', r => r.length >= 60)],
+    audio: [g('Own audio', r => r.own === true), g('Trending audio', r => r.own === false)],
+    opener: [g('Bold claim first', r => CLAIM.test(r.first)), g('Other first line', r => !CLAIM.test(r.first) && !PIN(r.first)), g('Only a location pin', r => PIN(r.first))],
+    time: [g('6 AM to noon', r => r.hour >= 6 && r.hour < 12), g('Noon to 5 PM', r => r.hour >= 12 && r.hour < 17), g('5 PM to 9 PM', r => r.hour >= 17 && r.hour < 21), g('9 PM to midnight', r => r.hour >= 21), g('Midnight to 6 AM', r => r.hour != null && r.hour < 6)]
+  };
+}
+function barCard(title, groups){
+  const max = Math.max(...groups.map(x => x.median_views || 0), 1), best = Math.max(...groups.map(x => x.median_views || 0));
+  return el('div', { class: 'bar-card' }, [el('h4', { text: title }), ...groups.map(x => el('div', { class: 'bar', title: x.reels + ' reels' }, [el('span', { text: x.group + ' (' + x.reels + ')' }), el('i', { class: x.median_views === best ? 'best' : '', 'data-w': String(Math.max(2, (x.median_views || 0) / max * 100)), style: 'width:0%' }), el('span', { text: short(x.median_views) })]))]);
+}
+function grow(root){ requestAnimationFrame(() => requestAnimationFrame(() => root.querySelectorAll('.bar i[data-w]').forEach((b, k) => { b.style.transitionDelay = (k * 60) + 'ms'; b.style.width = b.dataset.w + '%'; }))); }
+
+/* ---------------- inputs ---------------- */
+function inp(){
+  const tags = $('tags').value.split(',').map(t => t.trim().replace(/^#/, '').replace(/\s+/g, '')).filter(Boolean).slice(0, 8);
+  return { biz: $('biz').value.trim() || 'My business', city: $('city').value.trim(), niche: $('niche').value.trim() || 'business', known: $('known').value.trim(), facts: $('facts').value.trim(), tags, n: +$('nReels').value };
+}
+$('suggestTags').addEventListener('click', async () => {
+  const b = $('suggestTags'); b.disabled = true; b.textContent = 'Thinking...';
+  try {
+    const i = inp(); const prov = $('k-claude').value.trim() ? 'claude' : 'gemini';
+    const { data } = await llmJSON(prov, `Suggest 5 popular Instagram hashtags that customers in ${i.city} use for ${i.niche} content like ${i.biz} (${i.known}). Mix city plus niche, niche plus city, and one product hashtag. No # sign, no spaces. Return JSON: {"hashtags":["a","b","c","d","e"]}`);
+    $('tags').value = (data.hashtags || []).slice(0, 5).join(', '); saveSettings();
+  } catch(e) { alertBox(e.message); } finally { b.disabled = false; b.textContent = 'Suggest with AI'; }
+});
+function alertBox(msg){ $('runHint').textContent = msg; }
+
+/* ---------------- the agents ---------------- */
+const SYS = 'You are one agent in a reel making team for small Indian businesses. Plain, simple English. Short answers. Never invent facts, numbers, prices, reviews or customers. Return only the raw JSON asked for, no markdown, no extra text. Inside text values never use double quote characters; use single quotes if you must quote.';
+const who = (prov) => prov === 'claude' ? 'Claude' : 'Gemini';
+
+async function scout(i, lv){
+  if ($('dataSrc').value === 'sample') {
+    setTool('scout', 'Sample data');
+    lv.say('Loading the saved sample');
+    lv.log('Opening 146 public Bengaluru cafe reels collected by the Apify robot on 14 Nov 2026');
+    await sleep(500); lv.log('Hashtags: bangalorecafe, bengalurucafe, bangalorefood, cafesofbangalore, filtercoffee');
+    await sleep(400);
+    return window.SAMPLE_ROWS.map(r => ({ videoPlayCount: r[0], videoDuration: r[1], timestamp: new Date(Date.UTC(2026, 9, 1, (r[2] + 24 - 6) % 24, 30) - 0).toISOString(), musicInfo: { uses_original_audio: r[3] === 1 ? true : r[3] === 0 ? false : null }, caption: r[4], shortCode: r[5], inputUrl: 'https://www.instagram.com/explore/tags/' + r[6] }));
+  }
+  const input = { hashtags: i.tags, resultsType: 'reels', resultsLimit: +$('perTag').value };
+  detail('scout', 'Robot input sent to Apify', input);
+  const chips = i.tags.map(t => el('span', { class: 'chip', text: '#' + t })); const radar = el('div', { class: 'radar' }, chips); S.scout.body.insertBefore(radar, S.scout.live.box.nextSibling);
+  lv.say('The Apify robot is visiting Instagram'); lv.log('Robot started: up to ' + input.resultsLimit + ' reels from each of ' + i.tags.length + ' hashtags');
+  let k = 0; const spin = setInterval(() => { chips.forEach(c => c.classList.remove('on')); const c = chips[k % chips.length]; c.classList.add('on'); if (k < chips.length * 2) lv.log((k < chips.length ? 'Reading reels on ' : 'Collecting views, audio and captions on ') + c.textContent); k++; }, 2600);
+  const url = 'https://api.apify.com/v2/acts/apify~instagram-hashtag-scraper/run-sync-get-dataset-items?timeout=240&token=' + encodeURIComponent($('k-apify').value.trim());
+  let r, j;
+  try { r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) }); j = await r.json().catch(() => null); }
+  finally { clearInterval(spin); chips.forEach(c => { c.classList.remove('on'); c.classList.add('done'); }); }
+  if (!r.ok || !Array.isArray(j)) throw new Error('Apify: ' + ((j && j.error && j.error.message) || r.status) + '. Tip: switch Market data to Sample and retry.');
+  U.apify += j.length * 0.0026; usage(); lv.log('Robot returned ' + j.length + ' results');
+  return j;
+}
+function showScout(rows, raw, lv){
+  U.reels = rows.length; usage();
+  lv.log('Removed ' + (raw.length - rows.length) + ' duplicates or reels without view counts');
+  const big = el('b', { text: '0' }), views = el('b', { text: '0' });
+  S.scout.body.append(el('div', { class: 'kpis' }, [el('div', {}, [big, el('span', { text: 'unique reels collected' })]), el('div', {}, [views, el('span', { text: 'total views in the sample' })]), el('div', {}, [el('b', { text: short(rows[0] ? rows[0].views : 0) }), el('span', { text: 'views on the top reel' })])]));
+  countUp(big, rows.length); countUp(views, rows.reduce((a, r) => a + r.views, 0), 1400);
+  const t = el('table', {}, [el('thead', {}, el('tr', {}, ['#','Views','Seconds','Own audio','First line of caption','Reel'].map(h => el('th', { text: h })))), el('tbody', {}, rows.slice(0, 8).map((r, k) => el('tr', { class: 'rise', style: 'animation-delay:' + (k * 90) + 'ms' }, [el('td', { text: String(k + 1) }), el('td', { class: 'n', text: fmt(r.views) }), el('td', { class: 'n', text: r.length != null ? String(Math.round(r.length)) : '' }), el('td', { text: r.own === true ? 'yes' : r.own === false ? 'no' : '' }), el('td', { text: r.first }), el('td', {}, el('a', { href: r.url, target: '_blank', rel: 'noopener', text: 'Open' }))])))]);
+  S.scout.body.append(el('div', { class: 'tw' }, t));
+  detail('scout', 'All reels as data (' + rows.length + ')', rows);
+}
+
+async function analyst(i, rows, lv){
+  const prov = $('writerProv').value; setTool('analyst', who(prov));
+  lv.say('Cleaning the data'); lv.log('Asking ' + who(prov) + ' to flag reels that are not about ' + i.niche);
+  const list = rows.map((r, k) => k + ': ' + cut(r.first, 70)).join('\n');
+  const cleanPrompt = `These are first lines of Instagram reel captions collected from ${i.niche} hashtags in ${i.city}. List the numbers of reels that are clearly NOT about ${i.niche}, food, places to visit or lifestyle in that city (for example crime news, politics, unrelated ads). Be conservative. Return JSON {"remove":[numbers],"reason":"one line"}.\n\n${list}`;
+  const c = await llmJSON(prov, cleanPrompt, SYS, lv);
+  const rm = new Set((c.data.remove || []).map(Number).filter(n => n >= 0 && n < rows.length));
+  rm.forEach(n => lv.log('Removed #' + n + ': ' + cut(rows[n].first, 60)));
+  const clean = rows.filter((_, k) => !rm.has(k));
+  lv.say('Computing the numbers with code'); lv.log('Code is computing medians for length, audio, caption opener and posting time');
+  const stats = computeStats(clean); await sleep(300);
+  S.analyst.body.append(el('p', { text: `Data cleaning: removed ${rm.size} off topic reel${rm.size === 1 ? '' : 's'}${c.data.reason ? ' (' + c.data.reason + ')' : ''}. ${clean.length} reels analysed. Numbers below are computed by code, not by the AI.` }));
+  const bars = el('div', { class: 'bars' }, [barCard('Median views by length', stats.length), barCard('Own audio vs trending audio', stats.audio), barCard('How the caption starts', stats.opener), barCard('Posting time, India', stats.time)]);
+  S.analyst.body.append(bars); grow(bars);
+  const q = Math.min(15, Math.max(5, Math.floor(clean.length / 4)));
+  const top = clean.slice(0, q).map(r => `${fmt(r.views)} views, ${Math.round(r.length||0)} s, own audio ${r.own}: ${cut(r.first, 90)}`).join('\n');
+  const bot = clean.slice(-q).map(r => `${fmt(r.views)} views, ${Math.round(r.length||0)} s, own audio ${r.own}: ${cut(r.first, 90)}`).join('\n');
+  const prompt = `You are the Analyst agent. Here are statistics computed by code from ${clean.length} public Instagram reels about ${i.niche} in ${i.city} (median views per group):\n${JSON.stringify(stats)}\n\nTop quarter of reels by views:\n${top}\n\nBottom quarter:\n${bot}\n\nFind the 4 strongest patterns that separate top reels from bottom reels. Use ONLY numbers from the statistics above. Keep it short: title max 5 words, proof max 20 words, do max 12 words. Return JSON:\n{"summary":"one sentence, max 20 words","patterns":[{"title":"","proof":"","do":""}],"dos":["3 items, max 8 words each"],"donts":["3 items, max 8 words each"]}`;
+  detail('analyst', 'Prompt sent to the Analyst', prompt);
+  lv.log('Comparing the top ' + q + ' reels with the bottom ' + q);
+  const a = await llmJSON(prov, prompt, SYS, lv);
+  const d = a.data;
+  S.analyst.body.append(el('p', { class: 'lead', text: d.summary || '' }));
+  S.analyst.body.append(el('ol', { class: 'patterns' }, (d.patterns || []).map((p, k) => el('li', { class: 'rise', style: 'animation-delay:' + (k * 120) + 'ms' }, [el('b', { text: p.title + ': ' }), document.createTextNode(p.proof + ' '), el('i', { text: p.do || '' })]))));
+  S.analyst.body.append(el('div', { class: 'cols2' }, [el('div', { class: 'box' }, [el('h4', { text: 'Do' }), el('ul', {}, (d.dos || []).map(x => el('li', { text: x })))]), el('div', { class: 'box' }, [el('h4', { text: "Don't" }), el('ul', {}, (d.donts || []).map(x => el('li', { text: x })))])]));
+  detail('analyst', 'Raw answer', a.raw);
+  lv.log('Research sheet ready: ' + (d.patterns || []).length + ' patterns handed to the Writer');
+  return { stats, research: d, clean };
+}
+
+const SHOTSCHEMA = `{"scripts":[{"angle":"max 4 words","hook":"first line spoken, max 10 words","shots":[{"seconds":"0-4","visual":"max 8 words","image_prompt":"max 18 words, a vertical photo, no people, no text","on_screen":"max 5 words","voice":"max 10 words"}],"caption":"max 25 words, ends with a question","hashtags":["5 hashtags without #"]}]}`;
+async function writer(i, research, lv){
+  const prov = $('writerProv').value; setTool('writer', who(prov));
+  lv.log('Handoff received: ' + ((research.patterns || []).length) + ' patterns from the Analyst');
+  const prompt = `You are the Writer agent. Research from the Analyst:\n${JSON.stringify(research)}\n\nWrite ${i.n} different 25 to 30 second Instagram reel script${i.n > 1 ? 's, each with a different angle' : ''} for ${i.biz}, a ${i.niche} in ${i.city} known for ${i.known}.${i.facts ? ' True facts you may use: ' + i.facts + '.' : ''}\nRules: exactly 6 shots; a strong hook in the first 2 seconds using the top pattern; show the product in shot 1; all voice lines together 40 to 55 words; simple spoken English with a little Hinglish if natural; end with a question that invites comments; only claim what is in the facts above or is generic and safe; image prompts describe appetising, realistic, well lit vertical photos of the product or place with no people, no faces, no text, no logos.\nReturn JSON exactly like: ${SHOTSCHEMA}`;
+  detail('writer', 'Prompt sent to the Writer', prompt);
+  const w = await llmJSON(prov, prompt, SYS, lv);
+  const scripts = (w.data.scripts || []).filter(s => s && Array.isArray(s.shots) && s.shots.length).slice(0, i.n);
+  if (!scripts.length) throw new Error('The Writer returned no usable scripts. Press Retry.');
+  scripts.forEach((s, k) => S.writer.body.append(scriptTable(s, k)));
+  detail('writer', 'Raw answer', w.raw);
+  lv.log(scripts.length + ' script' + (scripts.length > 1 ? 's' : '') + ' sent to the Critic');
+  return scripts;
+}
+function scriptTable(s, k){
+  return el('div', { class: 'box rise' }, [el('div', { class: 'reel-head' }, [el('h4', { text: 'Reel ' + (k + 1) + ': ' + (s.angle || '') }), el('span', { class: 'hint', text: 'Hook: ' + (s.hook || '') })]),
+    el('div', { class: 'tw' }, el('table', {}, [el('thead', {}, el('tr', {}, ['Time','Picture','On screen','Voice'].map(h => el('th', { text: h })))), el('tbody', {}, (s.shots || []).map(x => el('tr', {}, [el('td', { text: x.seconds || '' }), el('td', { text: x.visual || '' }), el('td', { text: x.on_screen || '' }), el('td', { text: x.voice || '' })])))]))]);
+}
+async function critic(i, research, scripts, lv){
+  const prov = $('criticProv').value; setTool('critic', who(prov));
+  lv.log('A different AI reviews the Writer\'s work: ' + who(prov) + ' checks ' + scripts.length + ' script' + (scripts.length > 1 ? 's' : '') + ' against the research');
+  const prompt = `You are a strict Instagram reel Critic agent, independent from the writer. Research sheet:\n${JSON.stringify(research)}\n\nScripts:\n${JSON.stringify(scripts)}\n\nFor each script, score it out of 10 against the research patterns, check up to 4 patterns (pattern max 5 words, why max 10 words), and give the 2 most important fixes, each max 15 words. Do not invent facts. Return JSON: {"reviews":[{"reel":1,"score":7,"checks":[{"pattern":"","followed":true,"why":""}],"fixes":["",""]}]}`;
+  detail('critic', 'Prompt sent to the Critic', prompt);
+  const c = await llmJSON(prov, prompt, SYS, lv);
+  (c.data.reviews || []).forEach((r, k) => { const sc = el('span', { class: 'score', text: '0' }); S.critic.body.append(el('div', { class: 'box rise' }, [el('div', { class: 'reel-head' }, [el('h4', { text: 'Reel ' + (k + 1) }), sc, el('span', { class: 'hint', text: 'out of 10' })]),
+    el('ul', { class: 'checks' }, (r.checks || []).map(x => el('li', { class: x.followed ? 'yes' : 'no', text: (x.followed ? 'Followed: ' : 'Missed: ') + x.pattern + (x.why ? '. ' + x.why : '') }))), el('h4', { text: 'Fixes sent back to the Writer' }), el('ol', {}, (r.fixes || []).map(x => el('li', { text: x })))]));
+    const n = +r.score; if (isFinite(n)) countUp(sc, n, 900); else sc.textContent = '?'; lv.log('Reel ' + (k + 1) + ' scored ' + (r.score ?? '?') + ' out of 10, ' + (r.fixes || []).length + ' fixes'); });
+  detail('critic', 'Raw answer', c.raw);
+  return c.data.reviews || [];
+}
+async function revise(i, research, scripts, reviews, lv){
+  const prov = $('writerProv').value; setTool('revise', who(prov));
+  lv.log('Writer received ' + reviews.reduce((a, r) => a + (r.fixes || []).length, 0) + ' fixes from the Critic');
+  const prompt = `You are the Writer agent again. Your scripts:\n${JSON.stringify(scripts)}\n\nThe Critic agent's reviews:\n${JSON.stringify(reviews)}\n\nApply the fixes that match the research. Keep exactly 6 shots, voice lines together 40 to 55 words, keep every word limit, same rules as before. Return the final scripts as JSON exactly like: ${SHOTSCHEMA}`;
+  detail('revise', 'Prompt sent to the Writer', prompt);
+  let w;
+  try { w = await llmJSON(prov, prompt, SYS, lv); }
+  catch(e) { lv.log('Could not read the revision (' + e.message + '). Keeping the Writer\'s first scripts so the run continues.'); if (e.raw) detail('revise', 'Raw answer', e.raw); scripts.forEach((s, k) => S.revise.body.append(scriptTable(s, k))); return scripts; }
+  const finals = (w.data.scripts || []).filter(s => s && Array.isArray(s.shots) && s.shots.length).slice(0, i.n); if (!finals.length) { lv.log('Revision came back empty, keeping the Writer\'s scripts'); scripts.forEach((s, k) => S.revise.body.append(scriptTable(s, k))); return scripts; }
+  finals.forEach((s, k) => { S.revise.body.append(scriptTable(s, k)); if (scripts[k] && scripts[k].hook !== s.hook) lv.log('Reel ' + (k + 1) + ' new hook: ' + cut(s.hook, 80)); });
+  detail('revise', 'Raw answer', w.raw);
+  return finals;
+}
+
+/* ---------------- visuals ---------------- */
+async function loadImg(src){ return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Image failed to load')); im.src = src; }); }
+async function loadVid(file){ return new Promise((res, rej) => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto'; v.onloadeddata = () => res(v); v.onerror = () => rej(new Error('Clip failed to load')); v.src = URL.createObjectURL(file); }); }
+async function visuals(i, scripts, lv){
+  const src = $('visualSrc').value; const out = [];
+  if (src === 'upload') {
+    setTool('visuals', 'Your uploads');
+    const files = [...$('mediaFiles').files]; if (!files.length) throw new Error('Choose your photos or clips first, or switch Visuals to AI images or text cards.');
+    lv.say('Loading your files');
+    const media = []; for (const f of files) { media.push(f.type.startsWith('video') ? { kind: 'video', el: await loadVid(f) } : { kind: 'image', el: await loadImg(URL.createObjectURL(f)) }); lv.log('Loaded ' + f.name); }
+    scripts.forEach((s, k) => { out.push(s.shots.map((_, j) => media[(k * 6 + j) % media.length])); });
+  } else if (src === 'cards') {
+    setTool('visuals', 'Designed text cards'); lv.say('Designing text cards');
+    scripts.forEach((s, k) => { out.push(s.shots.map(() => ({ kind: 'card' }))); lv.log('Reel ' + (k + 1) + ': ' + s.shots.length + ' coloured cards, one per shot'); });
+  } else {
+    setTool('visuals', 'Gemini image · ' + $('m-gimage').value);
+    const style = ' Vertical 9:16 photograph, realistic, appetising, warm natural light, shallow depth of field, Indian setting, no people, no faces, no hands, no text, no letters, no logos, no watermark.';
+    const jobs = []; scripts.forEach((s, k) => s.shots.forEach((sh, j) => jobs.push({ k, j, p: (sh.image_prompt || sh.visual || (i.known + ' at a ' + i.niche + ' in ' + i.city + ', mood: ' + (sh.on_screen || ''))) + style })));
+    scripts.forEach(() => out.push([]));
+    const grids = scripts.map((s, k) => { const g = el('div', { class: 'imgs' }); S.visuals.body.append(el('div', { class: 'box' }, [el('h4', { text: 'Reel ' + (k + 1) }), g])); return g; });
+    const figs = jobs.map(jb => { const f = el('figure', {}, [el('div', { class: 'ph' }, el('span', { text: cut(jb.p, 70) + '...' })), el('figcaption', { text: 'Shot ' + (jb.j + 1) + ': waiting' })]); grids[jb.k].append(f); return f; });
+    let next = 0, made = 0; lv.say('Gemini is painting ' + jobs.length + ' pictures, 3 at a time');
+    const worker = async () => { while (next < jobs.length) { if (STOP) return; const idx = next++; const jb = jobs[idx];
+      figs[idx].classList.add('busy'); figs[idx].lastChild.textContent = 'Shot ' + (jb.j + 1) + ': painting'; lv.log('Painting reel ' + (jb.k + 1) + ', shot ' + (jb.j + 1));
+      let url; try { url = await geminiImage(jb.p); } catch(e) { if (/quota|rate|429|exhausted/i.test(e.message)) { lv.log('Image limit hit, waiting 8 s'); await sleep(8000); url = await geminiImage(jb.p); } else throw e; }
+      const im = await loadImg(url); out[jb.k][jb.j] = { kind: 'image', el: im }; figs[idx].classList.remove('busy'); figs[idx].replaceChild(el('img', { src: url, alt: 'Shot ' + (jb.j + 1) }), figs[idx].firstChild); figs[idx].lastChild.textContent = 'Shot ' + (jb.j + 1);
+      made++; lv.say('Pictures ready: ' + made + ' of ' + jobs.length); } };
+    await Promise.all([worker(), worker(), worker()]);
+    detail('visuals', 'Image prompts', jobs.map(j => 'Reel ' + (j.k + 1) + ', shot ' + (j.j + 1) + ': ' + j.p).join('\n\n'));
+    return out;
+  }
+  out.forEach((arr, k) => S.visuals.body.append(el('div', { class: 'box' }, [el('h4', { text: 'Reel ' + (k + 1) }), el('div', { class: 'imgs' }, arr.map((m, j) => el('figure', { class: 'rise', style: 'animation-delay:' + (j * 80) + 'ms' }, [m.kind === 'card' ? el('div', { class: 'ph card c' + (j % 6) }, el('span', { text: (scripts[k].shots[j] || {}).on_screen || '' })) : m.kind === 'image' ? el('img', { src: m.el.src, alt: '' }) : el('video', { src: m.el.src, muted: '' }), el('figcaption', { text: 'Shot ' + (j + 1) })])))])));
+  return out;
+}
+
+/* ---------------- voice ---------------- */
+const AC = () => (window._ac ||= new (window.AudioContext || window.webkitAudioContext)());
+const eq = () => el('div', { class: 'eq', 'aria-hidden': 'true' }, [1,2,3,4,5,6,7].map(() => el('i')));
+async function voice(i, scripts, lv){
+  const src = $('voiceSrc').value; const out = [];
+  if (src === 'none') { setTool('voice', 'No voice'); scripts.forEach(() => out.push(null)); lv.log('Captions only. Each reel will be about 24 seconds.'); return out; }
+  if (src === 'upload') {
+    setTool('voice', 'Your audio files'); const files = [...$('voiceFiles').files]; if (!files.length) throw new Error('Choose your voice files first, or switch Voice to AI voice.');
+    for (let k = 0; k < scripts.length; k++) { const f = files[k % files.length]; const buf = await AC().decodeAudioData(await f.arrayBuffer()); out.push(buf); lv.log('Reel ' + (k + 1) + ': ' + f.name + ', ' + buf.duration.toFixed(1) + ' s'); S.voice.body.append(el('div', { class: 'box' }, [el('h4', { text: 'Reel ' + (k + 1) + ': ' + f.name }), el('audio', { controls: '', src: URL.createObjectURL(f) })])); }
+    return out;
+  }
+  setTool('voice', 'Gemini voice · ' + $('voiceName').value);
+  for (let k = 0; k < scripts.length; k++) {
+    const text = scripts[k].shots.map(s => s.voice).join(' ');
+    const holder = el('div', { class: 'box' }, [el('h4', { text: 'Reel ' + (k + 1) }), eq(), el('p', { class: 'hint', text: text })]); S.voice.body.append(holder);
+    lv.say('Recording voice for reel ' + (k + 1)); lv.log('Reading ' + text.split(/\s+/).length + ' words aloud with the ' + $('voiceName').value + ' voice');
+    const wav = await geminiTTS(text, $('voiceName').value);
+    const buf = await AC().decodeAudioData(await wav.arrayBuffer()); out.push(buf);
+    holder.replaceChild(el('audio', { controls: '', src: URL.createObjectURL(wav) }), holder.querySelector('.eq'));
+    lv.log('Reel ' + (k + 1) + ' voice ready: ' + buf.duration.toFixed(1) + ' seconds');
+  }
+  return out;
+}
+
+/* ---------------- editor: render in the browser ---------------- */
+const W = 720, H = 1280, FPS = 30;
+function wrap(ctx, text, maxW){ const words = String(text || '').split(/\s+/); const lines = []; let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; } if (line) lines.push(line); return lines; }
+function cover(ctx, img, iw, ih, t, seed){
+  const s = Math.max(W / iw, H / ih) * (1.06 + 0.10 * t); const dw = iw * s, dh = ih * s;
+  const dx = (W - dw) / 2 + Math.sin(seed) * 30 * (t - 0.5), dy = (H - dh) / 2 + Math.cos(seed) * 40 * (t - 0.5);
+  ctx.drawImage(img, dx, dy, dw, dh);
+}
+function drawFrame(ctx, reel, media, time, total, bounds, biz, labels){
+  let k = bounds.findIndex(b => time < b.end); if (k < 0) k = bounds.length - 1;
+  const b = bounds[k], lt = Math.min(1, (time - b.start) / Math.max(0.1, b.end - b.start)), shot = reel.shots[k] || {}; const m = media[k];
+  ctx.fillStyle = '#1B120C'; ctx.fillRect(0, 0, W, H);
+  if (m && m.kind === 'image') cover(ctx, m.el, m.el.naturalWidth, m.el.naturalHeight, lt, k * 1.7);
+  else if (m && m.kind === 'video') { if (m.el.paused) m.el.play().catch(() => {}); cover(ctx, m.el, m.el.videoWidth || W, m.el.videoHeight || H, lt * 0.4, k); }
+  else { const g = ctx.createLinearGradient(0, 0, W, H); const hues = [[42,70],[12,60],[200,45],[150,40],[28,65],[330,45]][k % 6]; g.addColorStop(0, `hsl(${hues[0]} ${hues[1]}% 28%)`); g.addColorStop(1, `hsl(${hues[0] + 20} ${hues[1]}% 10%)`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 0.12; ctx.fillStyle = '#FFF3E2'; ctx.beginPath(); ctx.arc(W * 0.8, H * (0.75 - 0.05 * lt), 260, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  // shades
+  let g = ctx.createLinearGradient(0, 0, 0, H * 0.48); g.addColorStop(0, 'rgba(0,0,0,.72)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 0.48);
+  g = ctx.createLinearGradient(0, H * 0.7, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.75)'); ctx.fillStyle = g; ctx.fillRect(0, H * 0.7, W, H * 0.3);
+  // top bar
+  ctx.fillStyle = 'rgba(255,243,226,.9)'; ctx.font = '700 24px "Bricolage Grotesque", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(biz, 44, 70);
+  ctx.textAlign = 'right'; ctx.font = '500 19px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,243,226,.7)'; ctx.fillText(labels, W - 44, 70);
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(44, 88, W - 88, 5); ctx.fillStyle = '#F2A541'; ctx.fillRect(44, 88, (W - 88) * Math.min(1, time / total), 5);
+  // on screen text
+  const a = Math.min(1, lt * 5); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.font = '800 66px "Bricolage Grotesque", system-ui, sans-serif';
+  const lines = wrap(ctx, shot.on_screen || '', W - 110); lines.slice(0, 4).forEach((ln, q) => { const y = 210 + q * 76 + (1 - a) * 20; ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = q === lines.length - 1 && k === 0 ? '#F2A541' : '#FFF8EE'; ctx.fillText(ln, W / 2, y); });
+  ctx.globalAlpha = 1;
+  // subtitle
+  if (shot.voice) { ctx.font = '600 30px system-ui, sans-serif'; const sl = wrap(ctx, shot.voice, W - 120).slice(0, 3); sl.forEach((ln, q) => { const y = H - 190 + q * 40; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#FFFFFF'; ctx.fillText(ln, W / 2, y); }); }
+}
+async function renderReel(reel, media, buffer, holder, i, k, onP){
+  const cv = el('canvas', { width: W, height: H }); const rec0 = el('span', { class: 'rec', text: 'REC' }); holder.replaceChildren(el('div', { class: 'recwrap' }, [cv, rec0])); const ctx = cv.getContext('2d');
+  try { await document.fonts.load('800 66px "Bricolage Grotesque"'); } catch(e) {}
+  const total = buffer ? buffer.duration + 0.8 : 24;
+  const words = reel.shots.map(s => Math.max(3, String(s.voice || '').split(/\s+/).length)); const sum = words.reduce((a, b) => a + b, 0);
+  let acc = 0; const bounds = words.map(w => { const start = acc; acc += w / sum * (buffer ? buffer.duration : total); return { start, end: acc }; }); bounds[bounds.length - 1].end = total;
+  const labels = [($('visualSrc').value === 'ai' ? 'AI visuals' : ''), ($('voiceSrc').value === 'ai' ? 'AI voice' : '')].filter(Boolean).join(' · ');
+  const stream = cv.captureStream(FPS); const ac = AC(); await ac.resume();
+  let srcNode = null;
+  if (buffer) { const dest = ac.createMediaStreamDestination(); srcNode = ac.createBufferSource(); srcNode.buffer = buffer; srcNode.connect(dest); dest.stream.getAudioTracks().forEach(t => stream.addTrack(t)); }
+  const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+  const type = types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || 'video/webm';
+  const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 5000000 }); const chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const done = new Promise(r => rec.onstop = r);
+  rec.start(250); const t0 = performance.now(); if (srcNode) srcNode.start();
+  let lastP = -1;
+  await new Promise(res => { const tick = () => { const t = (performance.now() - t0) / 1000; drawFrame(ctx, reel, media, Math.min(t, total), total, bounds, i.biz, labels); if (t - lastP > 0.25) { lastP = t; rec0.textContent = 'REC ' + Math.min(t, total).toFixed(1) + ' s of ' + total.toFixed(1) + ' s'; onP && onP(Math.min(t, total), total); } if (t < total && !STOP) requestAnimationFrame(tick); else res(); }; tick(); });
+  rec.stop(); await done; media.forEach(m => m && m.kind === 'video' && m.el.pause());
+  const blob = new Blob(chunks, { type: type.split(';')[0] }); const ext = type.includes('mp4') ? 'mp4' : 'webm';
+  const url = URL.createObjectURL(blob);
+  holder.replaceChildren(el('video', { src: url, controls: '', playsinline: '' }));
+  return { url, ext, size: blob.size };
+}
+async function editor(i, scripts, media, voices, lv){
+  const outs = el('div', { class: 'outs' }); S.editor.body.append(el('p', { class: 'hint', text: 'Recording happens live in this browser tab, in real time. Keep this tab open and on screen until it finishes.' }), outs);
+  const results = [];
+  for (let k = 0; k < scripts.length; k++) {
+    const holder = el('div'); const card = el('div', { class: 'out' }, [el('h4', { text: 'Reel ' + (k + 1) + ': ' + (scripts[k].angle || '') }), holder]); outs.append(card);
+    lv.say('Recording reel ' + (k + 1) + ' of ' + scripts.length);
+    lv.log('Reel ' + (k + 1) + ': cutting ' + scripts[k].shots.length + ' shots to ' + (voices[k] ? 'the ' + voices[k].duration.toFixed(1) + ' s voice' : 'a 24 s timeline') + ', adding on screen text and subtitles');
+    const r = await renderReel(scripts[k], media[k], voices[k], holder, i, k, (t, total) => lv.say('Recording reel ' + (k + 1) + ' of ' + scripts.length + ': ' + Math.round(t / total * 100) + '%'));
+    const cap = (scripts[k].caption || '') + '\n\n' + (scripts[k].hashtags || []).map(h => '#' + String(h).replace(/^#/, '')).join(' ');
+    card.append(el('a', { class: 'dl', href: r.url, download: (i.biz.replace(/\W+/g, '_') || 'reel') + '_reel_' + (k + 1) + '.' + r.ext, text: 'Download reel (' + r.ext.toUpperCase() + ', ' + (r.size / 1048576).toFixed(1) + ' MB)' }), el('div', { class: 'cap', text: cap.trim() }));
+    lv.log('Reel ' + (k + 1) + ' saved as ' + r.ext.toUpperCase() + ', ' + (r.size / 1048576).toFixed(1) + ' MB');
+    results.push(r);
+  }
+  return results;
+}
+function finale(){
+  const secs = Math.round((Date.now() - U.t0) / 1000), n = (CTX.finals || []).length;
+  const stats = [U.reels ? U.reels + ' real reels studied' : '', U.claude ? fmt(U.claude) + ' Claude tokens' : '', U.gemini ? fmt(U.gemini) + ' Gemini tokens' : '', U.images ? U.images + ' AI pictures' : '', U.apify ? 'Apify about ' + U.apify.toFixed(2) + ' USD' : ''].filter(Boolean).join(' · ');
+  const jump = el('button', { type: 'button', class: 'primary', text: 'Watch the reels' }); jump.addEventListener('click', () => S.editor.card.scrollIntoView({ behavior: MOTION() ? 'smooth' : 'auto', block: 'start' }));
+  const f = el('div', { class: 'finale' }, [el('div', { class: 'burst', 'aria-hidden': 'true' }, Array.from({ length: 18 }, (_, k) => el('i', { style: '--a:' + (k * 20) + 'deg;--c:' + ['#F2A541','#C8475D','#3E86B5','#2E7D5B'][k % 4] }))), el('h2', { text: n + ' finished reel' + (n === 1 ? '' : 's') + ' in ' + mmss(secs) }), el('p', { text: stats || 'Made in your browser' }), jump]);
+  S.editor.card.before(f); f.scrollIntoView({ behavior: MOTION() ? 'smooth' : 'auto', block: 'center' }); now('All 8 steps done in ' + mmss(secs));
+}
+
+/* ---------------- edit only: parse a pasted script ---------------- */
+function parseScript(text){
+  const blocks = String(text || '').split(/^\s*-{3,}\s*$/m).map(b => b.trim()).filter(Boolean);
+  const reels = blocks.map((b, k) => {
+    const shots = []; let caption = '';
+    b.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+      const c = l.match(/^caption\s*:\s*(.*)$/i); if (c) { caption = c[1]; return; }
+      const p = l.replace(/^\d+[.)]\s*/, '').split('|').map(x => x.trim());
+      if (p.length >= 3) shots.push({ visual: p[0], on_screen: p[1], voice: p.slice(2).join(' ') });
+      else if (p.length === 2) shots.push({ on_screen: p[0], voice: p[1] });
+      else shots.push({ on_screen: p[0], voice: p[0] });
+    });
+    return { angle: 'Your script ' + (k + 1), hook: shots[0] ? shots[0].voice : '', shots: shots.slice(0, 10), caption, hashtags: [] };
+  }).filter(r => r.shots.length);
+  if (!reels.length) throw new Error('Paste your script first: one shot per line, on screen text | voice line.');
+  return reels.slice(0, 3);
+}
+
+/* ---------------- run: a retry friendly pipeline ---------------- */
+let CTX = null, RUNNING = false;
+async function runPipeline(from){
+  if (RUNNING) return;
+  saveSettings(); const miss = needs().filter(k => !$(k).value.trim());
+  if (miss.length) { $('keysDlg').showModal(); return; }
+  if (from && !CTX) from = null;
+  RUNNING = true; STOP = false; $('runBtn').disabled = true; $('stopBtn').disabled = false;
+  if (!from) {
+    Object.assign(U, { t0: Date.now(), reels: 0, claude: 0, gemini: 0, images: 0, apify: 0, liveC: 0, liveG: 0 });
+    buildSteps(true); CTX = { i: inp(), edit: EDIT() }; from = CTX.edit ? 'revise' : 'scout';
+  } else {
+    const firstErr = ORDER.find(id => S[id].state === 'err'); if (firstErr && ORDER.indexOf(firstErr) < ORDER.indexOf(from)) from = firstErr;
+    resetFrom(from);
+  }
+  usage(); clearInterval(U.timer); U.timer = setInterval(usage, 1000);
+  try { AC(); } catch(e) {}
+  const i = CTX.i, at = (id) => ORDER.indexOf(id) >= ORDER.indexOf(from);
+  try {
+    if (CTX.edit) {
+      ['scout','analyst','writer','critic'].forEach(id => status(id, 'skip', 'Skipped, edit only'));
+      if (at('revise')) CTX.finals = await runStep('revise', async (lv) => { setTool('revise', 'Your pasted script'); const f = parseScript($('scriptIn').value); lv.log('Read ' + f.length + ' script' + (f.length > 1 ? 's' : '') + ', ' + f.reduce((a, r) => a + r.shots.length, 0) + ' shots'); f.forEach((s, k) => S.revise.body.append(scriptTable(s, k))); return f; });
+    } else {
+      if (at('scout')) CTX.rows = await runStep('scout', async (lv) => { const raw = await scout(i, lv); const rows = normalise(raw); if (rows.length < 10) throw new Error('Too few reels with view counts. Try other hashtags or the sample data.'); showScout(rows, raw, lv); return rows; });
+      if (at('analyst')) CTX.A = await runStep('analyst', (lv) => analyst(i, CTX.rows, lv));
+      if (at('writer')) CTX.scripts = await runStep('writer', (lv) => writer(i, CTX.A.research, lv));
+      if (at('critic')) CTX.reviews = await runStep('critic', (lv) => critic(i, CTX.A.research, CTX.scripts, lv));
+      if (at('revise')) CTX.finals = await runStep('revise', (lv) => revise(i, CTX.A.research, CTX.scripts, CTX.reviews, lv));
+    }
+    if (at('visuals') || !CTX.media) CTX.media = null;
+    if (at('voice') || !CTX.voices) CTX.voices = null;
+    const jobs = [];
+    if (!CTX.media) jobs.push(runStep('visuals', (lv) => visuals(i, CTX.finals, lv)).then(m => { CTX.media = m; }));
+    if (!CTX.voices) jobs.push(runStep('voice', (lv) => voice(i, CTX.finals, lv)).then(v => { CTX.voices = v; }));
+    const res = await Promise.allSettled(jobs); const bad = res.find(x => x.status === 'rejected'); if (bad) throw bad.reason;
+    await runStep('editor', (lv) => editor(i, CTX.finals, CTX.media, CTX.voices, lv));
+    finale();
+    $('runHint').textContent = 'Done. Your reels are in step 8.';
+  } catch(e) { $('runHint').textContent = 'Stopped: ' + e.message; now('Stopped: use Retry on the red step'); }
+  finally { RUNNING = false; clearInterval(U.timer); usage(); $('runBtn').disabled = false; $('stopBtn').disabled = true; }
+}
+$('runBtn').addEventListener('click', () => runPipeline());
+$('stopBtn').addEventListener('click', () => { STOP = true; $('runHint').textContent = 'Stopping after the current step...'; });
+
+buildSteps(false); loadSettings();
+})();
+
+</script>
+</body>
+</html>
