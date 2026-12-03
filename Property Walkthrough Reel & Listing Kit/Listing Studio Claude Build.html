@@ -1,0 +1,248 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listing Studio Claude Build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+:root{--sky:#EAF1F5;--paper:#FFFFFF;--ink:#14213D;--ink2:#44506B;--line:#C9D6DF;--gold:#F2A541;--goldsoft:#FCE9C8;--leaf:#2E7D5B;--leafsoft:#DDF0E6;--rose:#C8475D;--rosesoft:#F8DEE3;--blue:#3E86B5;--coffee:#0F2E2E;--cream:#FFF3E2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sky:#0F1A2E;--paper:#16233B;--ink:#EEF3F8;--ink2:#AEB9CC;--line:#2C3C58;--goldsoft:#3A2E17;--leafsoft:#173528;--rosesoft:#3A1C24;color-scheme:dark}}
+:root[data-theme="dark"]{--sky:#0F1A2E;--paper:#16233B;--ink:#EEF3F8;--ink2:#AEB9CC;--line:#2C3C58;--goldsoft:#3A2E17;--leafsoft:#173528;--rosesoft:#3A1C24;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--ink);font:400 17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.12}
+p{margin:0 0 .6em;max-width:76ch}
+a{color:inherit;text-underline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--sky) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:9px;padding-bottom:9px;scrollbar-width:none}
+nav a{white-space:nowrap;text-decoration:none;font-size:14.5px;padding:5px 11px;border-radius:999px;color:var(--ink2)}
+nav a:hover{background:var(--paper);color:var(--ink)}
+header{background:var(--coffee);color:var(--cream);padding:44px 0 36px}
+header h1{font-size:clamp(34px,6vw,64px);font-weight:800;letter-spacing:-.02em;color:var(--cream)}
+header p{color:#E6D3BC;font-size:19px;margin-top:12px}
+.minutes{display:inline-block;background:var(--gold);color:#14213D;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px;margin-bottom:14px}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+section h2{font-size:clamp(26px,3.6vw,36px);font-weight:800;margin-bottom:8px}
+.sub{color:var(--ink2);margin-bottom:20px}
+/* chain */
+.chain{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.ag{background:var(--paper);border-radius:14px;padding:14px;border-top:6px solid var(--gold);min-width:0}
+.ag b{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:20px;display:block}
+.ag i{font-style:normal;font-size:13.5px;font-weight:700;color:var(--leaf)}
+.ag p{font-size:15px;color:var(--ink2);margin:6px 0 0}
+@media(max-width:820px){.chain{grid-template-columns:1fr 1fr}}
+.oneline{background:var(--goldsoft);border-radius:12px;padding:14px 16px;margin-top:16px;font-size:18px}
+/* open list */
+.open{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.tab{background:var(--paper);border-radius:12px;padding:12px 14px;min-width:0;overflow-wrap:anywhere}
+.tab .n{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;color:#B5741C;font-size:20px;margin-right:6px}
+.tab small{display:block;color:var(--ink2);font-size:14px;margin-top:3px}
+/* timeline */
+.block{display:grid;grid-template-columns:92px 1fr;gap:16px;background:var(--paper);border-radius:16px;padding:18px;margin:12px 0;border-left:6px solid var(--line)}
+.block.star{border-left-color:var(--gold)}
+.block .t{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:26px;line-height:1}
+.block .t small{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-top:4px;font-family:"Atkinson Hyperlegible"}
+.block h3{font-size:22px;margin-bottom:8px}
+.block .screen{display:inline-block;font-size:13.5px;font-weight:700;background:var(--sky);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:0 6px 8px 0}
+.block .wow{display:inline-block;font-size:13.5px;font-weight:700;background:var(--gold);color:#14213D;border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.say{background:var(--goldsoft);border-radius:10px;padding:10px 13px;margin:8px 0;font-size:17px}
+.say b{font-size:13px;display:block;color:var(--ink2)}
+.do{margin:6px 0 0;padding-left:20px}
+.do li{margin:3px 0}
+.fallback{font-size:15px;color:var(--rose);margin-top:6px}
+@media(max-width:640px){.block{grid-template-columns:1fr}}
+/* prompts */
+.prompt{background:var(--paper);border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;position:relative;margin:10px 0;min-width:0}
+.prompt .tag{font-weight:700;font-size:14px;color:var(--ink2);margin-bottom:6px;padding-right:70px}
+.prompt pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 "Atkinson Hyperlegible",sans-serif}
+.copy{position:absolute;top:10px;right:10px;font:inherit;font-size:13px;border:1px solid var(--line);background:var(--sky);color:var(--ink);border-radius:999px;padding:3px 11px;cursor:pointer}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.num{background:var(--paper);border-radius:12px;padding:14px}
+.num b{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:30px;display:block;line-height:1.05}
+.num span{font-size:15px;color:var(--ink2)}
+/* tables */
+.tw{overflow-x:auto;background:var(--paper);border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Bricolage Grotesque",system-ui,sans-serif;background:var(--sky)}
+tr:last-child td{border-bottom:0}
+.qa{display:grid;gap:10px}
+.qa div{background:var(--paper);border-radius:12px;padding:12px 14px}
+.qa b{display:block;margin-bottom:3px}
+footer{padding:28px 0 50px;color:var(--ink2);font-size:14.5px}
+
+.chain.c7{grid-template-columns:repeat(7,1fr)}
+@media(max-width:1000px){.chain.c7{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:640px){.chain.c7{grid-template-columns:1fr 1fr}}
+html{overflow-x:hidden}
+</style>
+<style>
+ol.steps,ul.steps{padding-left:22px;margin:6px 0 0;max-width:80ch}
+ol.steps li,ul.steps li{margin:8px 0}
+.check{background:var(--leafsoft);border-radius:12px;padding:12px 16px;margin-top:12px}
+.check ul{margin:6px 0 0;padding-left:20px}.check li{margin:4px 0}
+.prompt pre{max-height:420px;overflow:auto}
+section h2{scroll-margin-top:60px}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <a href="#need">What you need</a><a href="#prompt">The one prompt</a><a href="#check">Check it</a><a href="#fixes">Fix it</a><a href="#share">Share</a><a href="#rules">Before you post</a>
+</div></nav>
+
+<header><div class="wrap">
+ <span class="minutes">One prompt · about 10 minutes to build · no API keys</span>
+ <h1>Build Listing Studio with Claude, in one prompt</h1>
+ <p>A full listing dashboard: the 3D apartment hero, the seven stations and the reel studio. Paste one prompt into Claude; Claude builds the whole app as an interactive artifact, with Claude itself writing the kit inside it.</p>
+</div></header>
+
+<section id="need"><div class="wrap">
+ <h2>What you need</h2>
+ <div class="open">
+  <div class="tab"><span class="n">1</span><b>A Claude account</b><small>Free works. A paid plan gives higher limits and the strongest models, so a prompt this long builds more reliably.</small></div>
+  <div class="tab"><span class="n">2</span><b>Chrome on a laptop</b><small>Recording the reel video works best there.</small></div>
+  <div class="tab"><span class="n">3</span><b>4 to 8 photos of one home, JPEG</b><small>iPhone: export from Photos as JPEG.</small></div>
+ </div>
+ <ol class="steps">
+  <li>Open <a href="https://claude.ai">claude.ai</a> and start a <b>New chat</b>. Pick the strongest model you have.</li>
+  <li>Copy the prompt below, paste it, send. Claude builds the app as an artifact beside the chat.</li>
+  <li>When Claude asks for permission to use Claude inside the app, allow it.</li>
+ </ol>
+</div></section>
+
+<section id="prompt"><div class="wrap">
+ <h2>The one prompt</h2>
+ <p class="sub">Everything in one message: interface, seven stations, Claude calls, reel engine and export.</p>
+ <div class="prompt"><div class="tag">Paste in a new Claude chat</div><pre>Build "Listing Studio" as ONE interactive web app artifact (a single HTML page with inline CSS and JavaScript). It turns home photos and a fact sheet into a 30 second vertical walkthrough reel and a full listing kit for Indian real estate brokers. Use Claude from inside this artifact for every AI step (an AI powered artifact): no API keys anywhere. Load libraries only from cdnjs: three.js r128 and JSZip. Never use em dashes or en dashes anywhere in the app's text. Build every part below completely; do not leave placeholders.
+
+LOOK
+Dark premium theme: background #071A1C, panels #0F2E2E, cards #133A3D, borders #2A5458, brass accent #D4AF6A, ivory text #F5EFE3, soft text #BFD3CF. Headings in a modern geometric sans serif, body in Inter or a system sans serif, a monospace for small eyebrow labels. Rounded 20px cards, soft shadows, generous spacing. Subtle UI sounds made with the Web Audio API (a soft tick on clicks, a chime when a station is done) and a speaker toggle in the header to mute them.
+
+HEADER (sticky)
+Left: a rounded square house icon, then "Listing Studio" with a small line under it "Built with Claude". Centre: a pill showing progress, for example "2 of 7 stations done". Right: the speaker toggle.
+
+HERO
+- Left side: a monospace eyebrow in brass with wide letter spacing, "PROPERTY WALKTHROUGH REEL AND LISTING KIT". A very large headline: "Your home photos in." in ivory, then "A 30 second reel and a full listing kit" in brass, then "out." in ivory. Under it: "Seven stations. Claude reads your facts, writes the copy and directs the reel. Your browser fixes the light, edits and exports the video."
+- Three numbered pills: "Light fix only, nothing added", "Every number from your fact sheet", "AI voice is always labelled".
+- Two buttons: "Start with your facts" (brass, scrolls to Station 1) and "How it works" (outline, opens a small dialog explaining the seven stations).
+- Background: a three.js scene behind the hero: an isometric 3D apartment floor plan in dark teal with low walls, a few simple furniture blocks in ivory and sage, a faint grid floor and drifting star dots. It rotates very slowly, tilts gently with the mouse, and each room glows brass when its station is done. Keep it behind the text and low in contrast so the headline stays readable. If WebGL is not available, show a static gradient instead.
+- Right side: a panel listing the seven stations as numbered rows (1 Home facts, 2 Photos and light, 3 Claude writes the kit, 4 Price card, 5 Voice, 6 Reel studio, 7 Download the kit). Clicking a row scrolls to it; finished rows get a brass number.
+
+LAYOUT BELOW THE HERO
+The seven stations as cards, top to bottom, each with a numbered badge, a title and a one line subtitle. A sticky side panel on the right on wide screens shows the seven stations with tick marks and a "Reset everything" button. Each station card turns to a brass border when done. Keep all work in memory while the page is open.
+
+STATION 1. YOUR HOME FACTS ("The only source of truth. Claude may use nothing else.")
+A note: "Example values. Replace them with your own home." A form: listing type (Sale or Rent toggle), home type, locality and city, building or society, carpet area in sq ft, floor, price, furnishing, possession, parking, light and facing, amenities, nearby, contact number. Prefill: Sale, 2 BHK apartment, Wakad, Pune, (empty), 850, 7th of 14, ₹85 lakh, Semi furnished, Ready to move, 1 covered car park, East facing with morning sun in the living room, Lift, power backup, gym, children's play area, 24 hour security, Walking distance to a supermarket and a bus stop, 0000000000. A "Facts are ready" button.
+
+STATION 2. PHOTOS AND LIGHT
+- A drop zone for up to 20 JPEG or PNG photos, shown as a grid of thumbnails.
+- Free automatic light fix on every photo in the browser, on by default: stretch levels between the 1st and 99th percentile of brightness, a gentle gray world white balance (each channel change capped at 15 percent), then a gentle gamma toward mid brightness. Store both versions of each photo as ready to draw images (an image bitmap or offscreen canvas at full resolution). Holding a thumbnail shows the original. Each photo has an "Auto light" or "Original" switch, Auto light by default.
+- EVERYTHING that draws a photo (reel photos list, reel preview, timeline, price card, export, downloads) uses the chosen version, which is the light fixed one by default.
+- Each thumbnail has a room name field and an "In reel" tick; the first 8 are ticked. The ticked photos form an ordered "Reel photos" list with up and down arrows. 3 to 8 must be ticked.
+- A "Claude, look at my photos" button: send the ticked photos to Claude as small 512 pixel JPEGs and ask, for each, the room name in at most 3 words, one true visible detail in at most 8 words, a quality flag (good, dark, blurry, tilted) and the best walk order. Fill in the names, show details and flags, apply the order. If images cannot be sent to Claude from here, show "Type the room names yourself" and change nothing.
+- A "Use these photos" button.
+
+STATION 3. CLAUDE WRITES THE KIT
+- A "Write my kit with Claude" button that sends Claude the facts, the reel photo lines (for example "Photo 1: Living room, morning sun through wide window") and the KIT RULES below, and asks for ONLY the kit JSON. Show the text arriving live if streaming is possible, otherwise a progress state. Strip any code fence, check that the JSON parses, retry once if not.
+- Tabs: Reel plan, Listing copy (portal, Instagram and WhatsApp, each with Copy), FAQ, Fact check (open this tab first after every answer, with the "removed" list under it), Kit JSON (editable; edits update everything).
+- An "Ask Claude to change anything" box with "Change it": sends the current kit JSON and my request, replaces the kit with the full updated JSON, and the reel replays. Five quick chips: Hold the living room longer, Use a slow pull out on page 2, Swap pages 3 and 4, Punchier on screen text, Dusk look with luxe music.
+- A "Build a template without AI" button that builds the same JSON from the facts and room names with fill in the blank sentences.
+KIT RULES
+Use ONLY the facts given. Never invent numbers, prices, amenities, distances, landmarks, views, brands or features; list anything left out under "removed". Never use em dashes or en dashes. Simple, warm Indian English, no hype words. Return ONE JSON object: { "title", "style": "teal|ivory|dusk", "music": "calm|bright|luxe", "reel": [ { "page", "photo", "seconds", "label", "on_screen", "voice", "motion": "push-in|pull-out|pan-left|pan-right|rise" } ], "voice_script", "listing": { "portal", "instagram", "whatsapp" }, "faq": [ { "q", "a" } ], "price_card": { "tag", "price", "line", "facts": [3], "cta" }, "fact_check": [ { "claim", "source" } ], "removed": [] }. Reel: one page per reel photo in order (photo 1 is the first reel photo), then a last page with photo 0, the price card end card, as the call to action with the contact number. Page 1 is the headline with home type, locality and price, its voice starting with a hook. The second to last page states carpet area, floor and possession if known. Page 1 and the last page are 4 seconds; the rest share the remainder for 30 seconds total. Voice lines together 55 to 70 words, numbers written as spoken; labels at most 3 words, on_screen at most 5 words, each voice line at most 12 words. portal 120 to 150 words; instagram at most 40 words ending with a question, then 8 hashtags; whatsapp at most 60 words with the contact number. faq exactly 8 items, answering "Please ask the owner." when the facts are silent. price_card: tag "For sale" or "For rent", price exactly as in the facts, line "home type in locality", 3 facts, cta "Book a visit, WhatsApp " plus the contact number.
+
+STATION 4. PRICE CARD
+A 1080 x 1920 canvas shown scaled down, in three looks: Teal, Ivory, Dusk. A thin brass frame, a simple line drawing of a house, the tag pill, the price very large, the line, three facts in columns, a short divider, the cta split at its first comma into two lines with the first in brass. Editable fields for each value.
+Background from the home's own photos: a picker Collage, Photo or Plain (Collage with 3 or more reel photos, Photo with 1 or 2, Plain with none). Collage: the first 4 reel photos in a 2 x 2 grid with 8px gaps, cover fit; with 3 photos one wide on top and two below. Photo: one chosen reel photo, cover fit. Draw the photos at low opacity with a "Photo strength" slider (10 to 50 percent, default 25), then the look's gradient over them so every word stays readable (dark for Teal and Dusk, soft cream for Ivory), plus a light vignette. A "Download PNG" button. The same card is the reel's end card.
+
+STATION 5. VOICE
+The voice_script in an editable box with a live word count (aim 55 to 70). Three tabs:
+- "Record my voice" (default): Start and Stop using the microphone with MediaRecorder, a large teleprompter showing the script, play back. If the microphone is blocked, show "Record on your phone and use Upload audio".
+- "Upload audio": wav, mp3, m4a or webm. Under it: "Free AI voice: open aistudio.google.com, choose Generate speech, paste the script, download the audio and upload it here."
+- "No voice": captions and music only.
+A tick box "This is an AI voice": unticked for a recording, unticked by default for an upload (I tick it if the file was made with AI), hidden for no voice. When ticked, every reel page shows a small "Voice created with AI" pill at the top right and the Instagram caption ends with "Voice created with AI."
+With a voice loaded, split the voice length across pages in proportion to each page's voice line word count, plus 0.9 seconds of hold at the end, and time the captions evenly inside each page.
+
+STATION 6. REEL STUDIO
+Preview: a 9:16 canvas drawn at 1080 x 1920 with Play, Pause, a scrub bar and the time, a Look picker (teal, ivory, dusk) and a Music picker (calm, bright, luxe, off).
+Pages with a photo: cover fit, never stretched. Motion with ease in out: push-in (scale 1.03 to 1.12), pull-out (1.12 to 1.03), pan-left, pan-right, rise. Crossfade 0.4 seconds with a soft diagonal light sweep at each cut. Dark gradients top and bottom and a light vignette. Top: thin story progress bars filling in brass, and small caps text with the tag and locality. Page 1: a brass tag pill, the on_screen text big and bold, and the price counting up from zero in 1.3 seconds, ending exactly as written. Other pages: a label card sliding in from the left at about 60 percent of the height (brass bar, label in small caps brass, on_screen text big). The second to last page pops in the three price card facts as chips. Captions: the voice line three words at a time in the lower third, white bold with a dark outline, the current word in brass. All text between 15 percent from the top and 20 percent from the bottom. The photo 0 page shows the price card with the first cta line gently pulsing.
+Music: a soft Web Audio bed (warm pad chords and a light pluck matching the mood), fading out at the end, with a soft whoosh at each cut.
+Layout (everything stays inside the station card): a CSS grid with a 360px left column and a 1fr right column with min-width 0, gap 24px, stacking below 960px. Left: the preview (width 100%, max 340px, aspect ratio 9/16, centred), the controls row, the Look and Music pickers, then the export box. Right: a timeline strip that scrolls sideways inside the column, with every page card exactly 112px wide, a 112 x 160 cover fit thumbnail, the title on one line with an ellipsis and the seconds and motion in small text, the selected card in brass; under it a page editor card with a two column grid (photo, motion, seconds, label, on screen text) and the voice line across the full width. Every box uses box-sizing border-box and min-width 0; nothing crosses the card's border.
+Export: an "Export the reel" button. Call canvas.captureStream(30) before recording, draw every frame inside requestAnimationFrame while recording, and mix the voice, music and whooshes through one AudioContext into a MediaStreamDestination whose audio track is added to the stream before MediaRecorder starts. Prefer video/mp4 if supported, else video/webm. Wait until every image and font has loaded, and use exactly the same photo versions as the preview. Show progress and "Keep this tab on screen while it records", then a video player and a "Download reel" button.
+
+STATION 7. DOWNLOAD THE KIT
+A checklist with a brass tick per finished item, and a "Download the listing kit" button that builds one zip with JSZip: the reel video, the price card PNG, a text file with the portal, Instagram and WhatsApp copy, the 8 FAQs, the fact check and removed list, the reel script page by page, the voice file if any, and the light fixed reel photos numbered in order. Separate download buttons for each item too. If the browser blocks a download, show a clear message. Under it, the six checks before posting: owner approved, numbers match the facts, light fix only, AI voice labelled if used, real contact number not 0000000000, watched once on a phone with sound.
+
+QUALITY
+No console errors in Chrome. Every button gives clear feedback, loading states for every Claude call, and a friendly message if a Claude call fails, without losing any work. Ask for microphone access only when I press Start.</pre><button class="copy" type="button">Copy</button></div>
+</div></section>
+
+<section id="check"><div class="wrap">
+ <h2>Check it, station by station</h2>
+ <ol class="steps">
+  <li>The hero shows the 3D apartment turning slowly behind the headline.</li>
+  <li>Upload 4 to 8 photos: they brighten, and holding one shows the original.</li>
+  <li><b>Claude, look at my photos</b> fills in room names, or tells you to type them.</li>
+  <li><b>Write my kit with Claude</b> fills all tabs and opens the Fact check first.</li>
+  <li>The price card shows your photos softly behind the text.</li>
+  <li>Record 10 seconds of voice and play it back.</li>
+  <li>Play the reel, ask for one change, export it and play the video with sound.</li>
+  <li>Download the listing kit zip and open it.</li>
+ </ol>
+</div></section>
+
+<section id="fixes"><div class="wrap">
+ <h2>Fix it prompts</h2>
+ <p class="sub">Send the matching line in the same chat. One fix at a time.</p>
+ <div class="tw"><table><thead><tr><th>Problem</th><th>Send this</th></tr></thead><tbody>
+  <tr><td>Claude stopped before finishing</td><td>"Continue building exactly where you stopped. Keep everything you already built."</td></tr>
+  <tr><td>A station is missing or empty</td><td>"Station [number] is missing or incomplete. Build it fully as described in my first message. Keep everything else exactly as it is."</td></tr>
+  <tr><td>The app shows an error</td><td>"The app shows this error: [paste it]. Fix it and change nothing else."</td></tr>
+  <tr><td>No 3D apartment in the hero</td><td>"The 3D apartment is missing. Load three.js r128 from cdnjs and build the hero scene as described. Keep everything else."</td></tr>
+  <tr><td>Reel looks darker than the fixed photos</td><td>"The reel and export must use the light fixed photo versions, exactly as in the preview thumbnails. Fix only that."</td></tr>
+  <tr><td>Reel Studio cards uneven or spilling out</td><td>"Fix only the Station 6 layout as described in my first message: 360px left column, sideways scrolling timeline of equal 112px cards, nothing crossing the card border."</td></tr>
+  <tr><td>The exported video is black or silent</td><td>"The export is black or silent. Draw every frame inside requestAnimationFrame while recording, call captureStream(30) before MediaRecorder starts, and add the AudioContext MediaStreamDestination audio track before recording."</td></tr>
+  <tr><td>The kit JSON does not parse</td><td>"Accept JSON wrapped in a code fence or with a trailing comma, and if it still fails, ask Claude once more for valid JSON only."</td></tr>
+  <tr><td>Claude invented a fact</td><td>"Tell Claude to remove anything not in the facts and list it under removed."</td></tr>
+  <tr><td>Microphone or downloads blocked</td><td>Record on your phone and use Upload audio. For downloads, open the artifact in its own tab or publish it, then try again.</td></tr>
+  <tr><td>"Usage limit reached"</td><td>Wait for your Claude limit to reset. The app's code stays in the chat.</td></tr>
+ </tbody></table></div>
+</div></section>
+
+<section id="share"><div class="wrap">
+ <h2>Save and share</h2>
+ <ul class="steps">
+  <li><b>It stays in the chat.</b> Open the chat again from your Claude history to reuse the app for every listing.</li>
+  <li><b>Share it</b> from the artifact's share or publish option. When someone else uses it, the Claude calls count against their own Claude plan, not yours, and nobody needs an API key.</li>
+  <li><b>Your listing data is not saved</b> between visits on the Free plan. Download the kit zip before you close the page.</li>
+ </ul>
+</div></section>
+
+<section id="rules"><div class="wrap">
+ <h2>Honesty rules and before you post</h2>
+ <div class="qa">
+  <div><b>1. Light fix only.</b>The app only brightens and balances. It never adds furniture, rooms or a better view.</div>
+  <div><b>2. Every number from your facts.</b>If it is not in the facts, it is not in the kit. Read the Fact check first.</div>
+  <div><b>3. AI voice is always labelled.</b>Your own voice needs no label. An AI voice shows "Voice created with AI" on the reel and in the caption.</div>
+ </div>
+ <p style="margin-top:16px"><b>Before you post, tick all six:</b> the owner approved the reel and the copy · price, carpet area, floor and possession match the facts · photos are light fixed only · the AI voice label is on if you used one · the contact number is real, not 0000000000 · you watched it once on your phone with sound.</p>
+</div></section>
+
+<footer><div class="wrap">Plans and artifact features checked on 27 November 2026: <a href="https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them">What are artifacts and how do I use them</a>. HOI.</div></footer>
+
+<script>
+document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(!b)return;const t=b.parentElement.querySelector('pre').textContent;
+ const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)};
+ if(navigator.clipboard){navigator.clipboard.writeText(t).then(done).catch(()=>{const r=document.createRange();r.selectNodeContents(b.parentElement.querySelector('pre'));const s=getSelection();s.removeAllRanges();s.addRange(r)})}});
+</script>
+
+</body>
+</html>
+
+</body></html>

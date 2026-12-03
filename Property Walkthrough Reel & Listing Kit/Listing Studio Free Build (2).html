@@ -1,0 +1,350 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listing Studio Free Build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+:root{--sky:#EAF1F5;--paper:#FFFFFF;--ink:#14213D;--ink2:#44506B;--line:#C9D6DF;--gold:#F2A541;--goldsoft:#FCE9C8;--leaf:#2E7D5B;--leafsoft:#DDF0E6;--rose:#C8475D;--rosesoft:#F8DEE3;--blue:#3E86B5;--coffee:#0F2E2E;--cream:#FFF3E2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sky:#0F1A2E;--paper:#16233B;--ink:#EEF3F8;--ink2:#AEB9CC;--line:#2C3C58;--goldsoft:#3A2E17;--leafsoft:#173528;--rosesoft:#3A1C24;color-scheme:dark}}
+:root[data-theme="dark"]{--sky:#0F1A2E;--paper:#16233B;--ink:#EEF3F8;--ink2:#AEB9CC;--line:#2C3C58;--goldsoft:#3A2E17;--leafsoft:#173528;--rosesoft:#3A1C24;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--ink);font:400 17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.12}
+p{margin:0 0 .6em;max-width:76ch}
+a{color:inherit;text-underline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--sky) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:9px;padding-bottom:9px;scrollbar-width:none}
+nav a{white-space:nowrap;text-decoration:none;font-size:14.5px;padding:5px 11px;border-radius:999px;color:var(--ink2)}
+nav a:hover{background:var(--paper);color:var(--ink)}
+header{background:var(--coffee);color:var(--cream);padding:44px 0 36px}
+header h1{font-size:clamp(34px,6vw,64px);font-weight:800;letter-spacing:-.02em;color:var(--cream)}
+header p{color:#E6D3BC;font-size:19px;margin-top:12px}
+.minutes{display:inline-block;background:var(--gold);color:#14213D;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px;margin-bottom:14px}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+section h2{font-size:clamp(26px,3.6vw,36px);font-weight:800;margin-bottom:8px}
+.sub{color:var(--ink2);margin-bottom:20px}
+/* chain */
+.chain{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.ag{background:var(--paper);border-radius:14px;padding:14px;border-top:6px solid var(--gold);min-width:0}
+.ag b{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:20px;display:block}
+.ag i{font-style:normal;font-size:13.5px;font-weight:700;color:var(--leaf)}
+.ag p{font-size:15px;color:var(--ink2);margin:6px 0 0}
+@media(max-width:820px){.chain{grid-template-columns:1fr 1fr}}
+.oneline{background:var(--goldsoft);border-radius:12px;padding:14px 16px;margin-top:16px;font-size:18px}
+/* open list */
+.open{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.tab{background:var(--paper);border-radius:12px;padding:12px 14px;min-width:0;overflow-wrap:anywhere}
+.tab .n{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;color:#B5741C;font-size:20px;margin-right:6px}
+.tab small{display:block;color:var(--ink2);font-size:14px;margin-top:3px}
+/* timeline */
+.block{display:grid;grid-template-columns:92px 1fr;gap:16px;background:var(--paper);border-radius:16px;padding:18px;margin:12px 0;border-left:6px solid var(--line)}
+.block.star{border-left-color:var(--gold)}
+.block .t{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:26px;line-height:1}
+.block .t small{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-top:4px;font-family:"Atkinson Hyperlegible"}
+.block h3{font-size:22px;margin-bottom:8px}
+.block .screen{display:inline-block;font-size:13.5px;font-weight:700;background:var(--sky);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:0 6px 8px 0}
+.block .wow{display:inline-block;font-size:13.5px;font-weight:700;background:var(--gold);color:#14213D;border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.say{background:var(--goldsoft);border-radius:10px;padding:10px 13px;margin:8px 0;font-size:17px}
+.say b{font-size:13px;display:block;color:var(--ink2)}
+.do{margin:6px 0 0;padding-left:20px}
+.do li{margin:3px 0}
+.fallback{font-size:15px;color:var(--rose);margin-top:6px}
+@media(max-width:640px){.block{grid-template-columns:1fr}}
+/* prompts */
+.prompt{background:var(--paper);border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;position:relative;margin:10px 0;min-width:0}
+.prompt .tag{font-weight:700;font-size:14px;color:var(--ink2);margin-bottom:6px;padding-right:70px}
+.prompt pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 "Atkinson Hyperlegible",sans-serif}
+.copy{position:absolute;top:10px;right:10px;font:inherit;font-size:13px;border:1px solid var(--line);background:var(--sky);color:var(--ink);border-radius:999px;padding:3px 11px;cursor:pointer}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.num{background:var(--paper);border-radius:12px;padding:14px}
+.num b{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:30px;display:block;line-height:1.05}
+.num span{font-size:15px;color:var(--ink2)}
+/* tables */
+.tw{overflow-x:auto;background:var(--paper);border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Bricolage Grotesque",system-ui,sans-serif;background:var(--sky)}
+tr:last-child td{border-bottom:0}
+.qa{display:grid;gap:10px}
+.qa div{background:var(--paper);border-radius:12px;padding:12px 14px}
+.qa b{display:block;margin-bottom:3px}
+footer{padding:28px 0 50px;color:var(--ink2);font-size:14.5px}
+
+.chain.c7{grid-template-columns:repeat(7,1fr)}
+@media(max-width:1000px){.chain.c7{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:640px){.chain.c7{grid-template-columns:1fr 1fr}}
+html{overflow-x:hidden}
+</style>
+<style>
+ol.steps,ul.steps{padding-left:22px;margin:6px 0 0;max-width:80ch}
+ol.steps li,ul.steps li{margin:8px 0}
+.check{background:var(--leafsoft);border-radius:12px;padding:12px 16px;margin-top:12px}
+.check ul{margin:6px 0 0;padding-left:20px}.check li{margin:4px 0}
+.prompt pre{max-height:420px;overflow:auto}
+section h2{scroll-margin-top:60px}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <a href="#need">What you need</a><a href="#l0">Open Canvas</a><a href="#l1">Prompt 1</a><a href="#l2">Prompt 2</a><a href="#l3">Prompt 3</a><a href="#l4">Prompt 4</a><a href="#run">Run it</a><a href="#share">Save and share</a><a href="#studio">AI Studio option</a><a href="#rules">Before you post</a>
+</div></nav>
+
+<header><div class="wrap">
+ <span class="minutes">Live build · about 20 minutes · zero rupees · final</span>
+ <h1>Build Listing Studio free, in Gemini Canvas</h1>
+ <p>The same seven stations you just saw: facts, photos, kit, price card, voice, reel and download. Four prompts, pasted one after another. Gemini writes every line of code; you only check each layer before the next.</p>
+</div></header>
+
+<section id="need"><div class="wrap">
+ <h2>What you need</h2>
+ <div class="open">
+  <div class="tab"><span class="n">1</span><b>A Google account, 18 or over</b><small>Adding Gemini features to a Canvas app needs you signed in and 18 or over.</small></div>
+  <div class="tab"><span class="n">2</span><b>Chrome on a laptop</b><small>Recording the reel video works best there.</small></div>
+  <div class="tab"><span class="n">3</span><b>4 to 8 photos of one home, JPEG</b><small>iPhone: Settings, Camera, Formats, Most Compatible. Or export from Photos as JPEG.</small></div>
+  <div class="tab"><span class="n">4</span><b>Your home facts</b><small>The app comes filled with an example. Swap in your own later.</small></div>
+ </div>
+ <div class="oneline"><b>Free or Pro?</b> Canvas is included on the free Gemini plan. A Google AI Pro account gives you Gemini's stronger models and higher usage limits, so long prompts like these build more reliably. Either way, the app you build costs nothing to run: the Gemini features inside it need no API key and no billing setup, and run on your own Gemini usage.</div>
+</div></section>
+
+<section id="l0"><div class="wrap">
+ <h2>Step 0. Open Canvas</h2>
+ <ol class="steps">
+  <li>Go to <a href="https://gemini.google.com">gemini.google.com</a> and sign in.</li>
+  <li>Start a <b>New chat</b>. On a Pro account, pick the strongest model in the model picker.</li>
+  <li>Below the text box, open the tools menu and choose <b>Canvas</b>.</li>
+  <li>Have your photos in one folder on the desktop so you can drag them in.</li>
+ </ol>
+ <p class="sub">Keep this one chat for all four prompts. Every prompt builds on the app from the one before.</p>
+</div></section>
+
+<section id="l1"><div class="wrap">
+ <h2>Prompt 1. The app and its seven stations</h2>
+ <p class="sub">Builds the whole dashboard without AI yet: facts, photos with a free light fix, a template kit, a price card over the home's own photos and the reel player. Takes Gemini 2 to 4 minutes.</p>
+ <div class="prompt"><div class="tag">Paste in Canvas</div><pre>Build a web app called "Listing Studio" as ONE self contained HTML file with inline CSS and vanilla JavaScript. No frameworks and no external libraries, except Google Fonts. It turns home photos and a fact sheet into a listing kit and a 30 second vertical walkthrough reel for Indian real estate brokers. Never use em dashes or en dashes anywhere in the app's text.
+
+LOOK
+Dark premium theme: background #071A1C, panels #0F2E2E, borders #2A5458, accent brass #D4AF6A, text #F5EFE3. Fonts: Space Grotesk for headings, Inter for text. A header "Listing Studio" with a strip of 7 numbered dots, one per station, that turn brass when that station is done. Then the 7 stations as cards, top to bottom. Each card turns to a brass border when done.
+
+STATION 1. HOME FACTS
+A form with: listing type (Sale or Rent toggle), home type, locality and city, building or society, carpet area in sq ft, floor, price, furnishing, possession, parking, light and facing, amenities, nearby, contact number. Prefill this example:
+Sale, 2 BHK apartment, Wakad, Pune, (building empty), 850, 7th of 14, ₹85 lakh, Semi furnished, Ready to move, 1 covered car park, East facing with morning sun in the living room, Lift, power backup, gym, children's play area, 24 hour security, Walking distance to a supermarket and a bus stop, 0000000000.
+A "Facts are ready" button marks the station done.
+
+STATION 2. PHOTOS AND LIGHT
+A drop zone for up to 20 JPEG or PNG photos. Show them as a grid of thumbnails.
+Free automatic light fix on every photo, in the browser, on by default: stretch the levels between the 1st and 99th percentile of brightness, apply a gentle gray world white balance (cap each channel change at 15 percent), then a gentle gamma so the average brightness moves toward the middle. Keep the original too. Holding the mouse down on a thumbnail shows the original.
+USE THE LIGHT FIXED PHOTOS EVERYWHERE
+- Run the light fix once when a photo is added, and store both versions for each photo as ready to draw images (an image bitmap or an offscreen canvas at full resolution): the original and the light fixed one.
+- Each photo has a version switch, "Auto light" or "Original", set to Auto light by default. A "Use auto light on all photos" button resets them all.
+- Everything that draws a photo must use the chosen version, which is the light fixed one by default: the Reel photos list, the reel preview, the timeline thumbnails, the price card background, the reel export and the photo downloads. Never draw from the original uploaded file unless that photo is switched to Original.
+- Before the export starts, make sure every chosen version is fully loaded, so the exported video uses exactly the same images as the preview.
+Each thumbnail has a room name text field and an "In reel" tick. The first 8 photos are ticked by default. Show the ticked photos as an ordered "Reel photos" list with up and down arrows to reorder. 3 to 8 photos must be ticked.
+A "Use these photos" button marks the station done.
+
+STATION 3. THE KIT
+A tab row: Reel plan, Listing copy, FAQ, Fact check, Kit JSON.
+A "Build a template without AI" button that builds the kit JSON below from the facts and room names with simple fill in the blank sentences. The Kit JSON tab shows the JSON in an editable textarea; editing it updates everything. Listing copy shows portal, Instagram and WhatsApp texts, each with a Copy button.
+KIT JSON SHAPE:
+{ "title", "style": "teal|ivory|dusk", "music": "calm|bright|luxe",
+  "reel": [ { "page", "photo", "seconds", "label", "on_screen", "voice", "motion": "push-in|pull-out|pan-left|pan-right|rise" } ],
+  "voice_script",
+  "listing": { "portal", "instagram", "whatsapp" },
+  "faq": [ { "q", "a" } ],
+  "price_card": { "tag", "price", "line", "facts": [3 strings], "cta" },
+  "fact_check": [ { "claim", "source" } ],
+  "removed": [ strings ] }
+In "reel", photo 1 means the first photo in the Reel photos list, and photo 0 means the price card end card.
+
+STATION 4. PRICE CARD
+A 1080 x 1920 canvas shown scaled down, in three looks: Teal, Ivory, Dusk. Draw a thin brass frame, a simple line drawing of a house, the tag as a pill, the price very large, the line, the three facts in three columns, a short divider and the cta split at its first comma into two lines. Editable fields for each value. A "Download PNG" button.
+BACKGROUND FROM THE HOME'S OWN PHOTOS
+- A "Background" picker: Collage, Photo or Plain. Default to Collage when 3 or more reel photos are ticked in Station 2, Photo when 1 or 2 are, and Plain when there are none.
+- Collage: the first 4 reel photos (the light fixed versions, in reel order) in a 2 x 2 grid with 8px gaps, each drawn with cover fit, never stretched. With 3 photos: one wide photo on top and two below.
+- Photo: one reel photo drawn with cover fit over the whole card, with a dropdown to choose which photo.
+- Draw the photos at low opacity, with a "Photo strength" slider from 10 to 50 percent, default 25 percent, then lay the look's gradient over them so every word stays easy to read: a dark gradient for Teal and Dusk, a soft cream gradient for Ivory. Add a light vignette.
+- Update the background live when photos, their order or the look change. Use the same background for the PNG download and for the reel's end card in Station 6.
+
+STATION 5. VOICE
+For now, a card that says "Voice comes in the next step".
+
+STATION 6. REEL STUDIO
+A 9:16 canvas drawn at 1080 x 1920, shown scaled to fit, with Play, Pause and a scrub bar, a Look picker (teal, ivory, dusk) and a Music picker (calm, bright, luxe, off).
+Each reel page shows its photo, in the light fixed version unless that photo is switched to Original, for its seconds.
+Pages with a photo:
+- Draw the photo to cover the whole frame, never stretched.
+- Motion across the page with ease in out: push-in (scale 1.03 to 1.12), pull-out (1.12 to 1.03), pan-left, pan-right, rise (slow vertical move).
+- Crossfade 0.4 seconds between pages, with a soft diagonal light sweep at each cut.
+- A dark gradient at the top and bottom and a light vignette.
+- Top: thin story progress bars, one per page, filling in brass. Under them, small caps text with the tag and the locality.
+- Page 1: a brass pill with the tag, the on_screen text big and bold, then the price counting up from zero in 1.3 seconds with an ease out, ending exactly as written.
+- Other pages: a label card that slides in from the left at about 60 percent of the height: a brass bar, the label in small caps brass, the on_screen text big below it.
+- The second to last page pops in the three price card facts as pill chips, one after another.
+- Captions: the page's voice line three words at a time in the lower third, white bold text with a dark outline, the current word in brass.
+- Keep all text between 15 percent from the top and 20 percent from the bottom.
+The page with photo 0 shows the price card from station 4 as the end card, with the first cta line gently pulsing.
+Music: a soft bed made with the Web Audio API, warm pad chords and a light pluck matching the mood, fading out at the end, plus a soft whoosh at each cut.
+A timeline strip of page thumbnails. Clicking one opens the editor for that page: photo, motion, seconds, label, on_screen and voice.
+LAYOUT OF STATION 6 (everything stays inside the station card)
+- A CSS grid with two columns: the left column is 360px wide for the phone preview, the right column is 1fr with min-width 0. Gap 24px. Below 960px of width, stack the two columns.
+- Left column, top to bottom: the preview canvas shown at width 100% (max 340px), aspect ratio 9/16, rounded corners, centred; one row with Play, Pause, a scrub bar that fills the rest of the row, and the time; the Look and Music pickers side by side; then the export box.
+- Right column, top to bottom: the timeline strip, then the page editor.
+- Timeline strip: one row that scrolls sideways inside the right column (overflow-x auto) and is never wider than it. Every page card is exactly the same size: 112px wide, a 112 x 160 thumbnail with object-fit cover, then the page title on one line cut with an ellipsis, then the seconds and motion in small text. The selected card has a brass border. Page 0 shows a small drawn price card.
+- Page editor: a card with a two column grid of fields (photo, motion, seconds, label, on screen text) and the voice line across the full width. Every input fills its cell.
+- Every box uses box-sizing border-box and min-width 0. Nothing may overflow, overlap or cross the station card's border. Spacing between blocks is 16 to 24px.
+
+STATION 7. DOWNLOAD
+For now, a card that says "Downloads come in the next step".
+
+Make it robust: no console errors in Chrome, clear messages on every button, and keep all work in memory while the page is open.</pre><button class="copy" type="button">Copy</button></div>
+ <div class="check"><b>Check before Prompt 2</b><ul>
+  <li>The page loads with no red errors. If it shows one: click <b>Show console</b>, copy the red text and send "Fix this error: [paste]".</li>
+  <li>Upload 4 to 8 photos. They brighten, and holding one shows the original.</li>
+  <li>Click <b>Build a template without AI</b>, then press <b>Play</b>. Photos move, labels slide in, the price counts up.</li>
+ </ul></div>
+</div></section>
+
+<section id="l2"><div class="wrap">
+ <h2>Prompt 2. Gemini writes and edits the kit</h2>
+ <p class="sub">This is the AI layer. First click <b>Add Gemini features</b> at the bottom right of the Canvas panel, then paste this prompt.</p>
+ <div class="prompt"><div class="tag">Click Add Gemini features, then paste</div><pre>Keep everything that already works exactly as it is, including all 7 stations, the light fix, the price card and the reel player. Only add what I ask below.
+
+Add live Gemini calls to Station 3.
+
+1. A "Write my kit with Gemini" button. It sends Gemini the facts from Station 1 and the reel photo lines from Station 2 (one line per ticked photo in order, for example "Photo 1: Living room"), with the instructions below, and asks for ONLY the kit JSON. Strip any code fence, check that it parses, retry once if it does not, then fill every tab. Show a loading state while it works, and a clear message if it fails, without losing my work.
+
+2. An "Ask Gemini to change anything" box with a "Change it" button. It sends the current kit JSON and my request, for example "Make the WhatsApp message shorter" or "Hold the living room longer" or "Swap pages 3 and 4", and replaces the kit with the full updated JSON. The reel replays with the change.
+
+3. After every Gemini answer, open the Fact check tab first and show the "removed" list under it.
+
+INSTRUCTIONS TO SEND GEMINI WITH EVERY KIT REQUEST
+You are a listing kit writer for Indian real estate brokers. You write honest listing copy and direct short vertical walkthrough reels.
+Use ONLY the facts given. Never invent numbers, prices, amenities, distances, landmarks, views, brands or features. If a fact is missing, leave it out and list it under "removed".
+Never use em dashes or en dashes. Simple, warm Indian English, like a friendly local broker. No hype words.
+Return ONE JSON object in exactly the kit shape of this app.
+Reel: one page per reel photo in order, then one last page with photo 0 as the call to action with the contact number. Page 1 is the headline: home type, locality and price, and its voice starts with a hook. Middle pages: one room each, on_screen is the room name plus one true detail from the facts or photo lines. The second to last page states carpet area, floor and possession if those facts exist. Page 1 and the last page are 4 seconds; the others share the rest so the total is 30 seconds. All voice lines together are 55 to 70 words, numbers written as spoken. Labels at most 3 words, on_screen at most 5 words, each voice line at most 12 words.
+listing.portal: 120 to 150 words. listing.instagram: at most 40 words ending with a question, then 8 hashtags. listing.whatsapp: at most 60 words with the contact number.
+faq: exactly 8 items; when the facts do not answer, the answer is exactly "Please ask the owner."
+price_card: tag "For sale" or "For rent", price exactly as in the facts, line "home type in locality", exactly 3 facts, cta "Book a visit, WhatsApp " plus the contact number.
+fact_check: every number or feature used, with the fact line it came from.</pre><button class="copy" type="button">Copy</button></div>
+ <div class="check"><b>Check before Prompt 3</b><ul>
+  <li>Click <b>Write my kit with Gemini</b>. The Fact check tab opens and every claim points to a fact.</li>
+  <li>Type "Make the WhatsApp message shorter and friendlier", click <b>Change it</b>.</li>
+  <li>Press <b>Play</b>: the reel now uses Gemini's plan.</li>
+ </ul></div>
+</div></section>
+
+<section id="l3"><div class="wrap">
+ <h2>Prompt 3. Voice, video export and downloads</h2>
+ <p class="sub">Finishes stations 5, 6 and 7: a free Gemini AI voice (or your own recording), video export and downloads.</p>
+ <div class="prompt"><div class="tag">Paste in Canvas</div><pre>Keep everything that already works exactly as it is, including the Gemini kit writer and the Change it box. Only add what I ask below.
+
+Finish Stations 5, 6 and 7.
+
+STATION 5. VOICE
+Show the kit's voice_script in an editable box with a live word count (aim for 55 to 70 words).
+Four choices as tabs, "AI voice" selected by default:
+- "AI voice": a voice picker with the Gemini voices Kore (firm), Puck (upbeat), Charon (informative), Aoede (breezy), Leda (youthful) and Fenrir (excitable), and a style picker: Warm and friendly, Calm and premium, Energetic. A "Make the AI voice" button calls Gemini text to speech through this app's Gemini features, using the text to speech model that Canvas apps support. Send only the script, starting with the style as one short instruction, for example "Say in a warm, friendly Indian English voice:". Ask for audio with responseModalities ["AUDIO"] and speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName set to the picked voice. The answer is base64 16 bit mono PCM, usually at 24000 Hz (read the rate from the mimeType when it is given): wrap it in a WAV header, make a Blob URL, show an audio player, and use it as the reel's voice. Show a loading state. A "Try another voice" button makes it again with the new pick. If text to speech fails or is not available here, keep everything and show: "AI voice is not available here. Free option: open aistudio.google.com, choose Generate speech, paste the script, download the audio, then use Upload audio."
+- "Record my voice": Start and Stop buttons using the microphone with MediaRecorder, and a large teleprompter that shows the script. Play back the recording. If the microphone is blocked in this preview, show: "Microphone blocked here. Record the script on your phone and use Upload audio."
+- "Upload audio": accept wav, mp3, m4a or webm.
+- "No voice": captions and music only.
+A tick box "This is an AI voice". It ticks itself and stays ticked whenever the AI voice is used. It is unticked for Record my voice. For Upload audio it starts unticked and I can tick it if the file was made with AI. It is hidden for No voice. When it is ticked, show a small "Voice created with AI" pill at the top right of every reel page and add "Voice created with AI." to the end of the Instagram caption.
+When a voice is loaded, set the reel page durations by splitting the voice length across pages in proportion to the word count of each page's voice line, plus 0.9 seconds of hold at the end, and time the captions evenly inside each page.
+
+STATION 6. EXPORT
+An "Export the reel" button that records the canvas in real time: call canvas.captureStream(30) before recording starts, draw every frame inside requestAnimationFrame while recording, and mix the voice, music and whooshes through one AudioContext into a MediaStreamDestination whose audio track is added to the stream before MediaRecorder starts. Prefer video/mp4 if MediaRecorder supports it, else video/webm. Wait until every image and font has loaded. Show a progress bar and the message "Keep this tab on screen while it records". Then show a video player with the result and a "Download reel" button.
+
+STATION 7. DOWNLOAD
+A checklist with a brass tick for each finished item.
+A large brass button "Download the listing kit" that saves ONE .zip file named after the listing title. Build the zip in plain JavaScript with no library: use the ZIP "store" method (no compression), a CRC32 for every file, local file headers, a central directory and the end record, so it opens in Windows, macOS and phones. Put inside: reel.mp4 or reel.webm (export the reel first if it has not been exported, or show "Export the reel first"), price-card.png, listing-kit.txt (title, portal, Instagram and WhatsApp copy, the 8 FAQs, the fact check, the removed list and the reel script page by page), voice.wav or the uploaded voice file if there is one, and the light fixed reel photos as photos/01.jpg, 02.jpg and so on in reel order.
+Under it, separate buttons for each item too: "Download reel", "Download price card", "Download kit text" (one .txt file with the title, portal, Instagram and WhatsApp copy, the 8 FAQs, the fact check, the removed list and the reel script page by page), "Download photos" (the light fixed reel photos as numbered JPEG files), and "Copy kit JSON".
+If the browser blocks a download, show a clear message instead of failing silently.
+Under the buttons, the six checks before posting: owner approved, numbers match the facts, light fix only, AI voice labelled if used, real contact number not 0000000000, watched once on a phone with sound.</pre><button class="copy" type="button">Copy</button></div>
+ <div class="check"><b>Check before Prompt 4</b><ul>
+  <li>Pick a voice, click <b>Make the AI voice</b> and play it. "This is an AI voice" is ticked by itself.</li>
+  <li>Switch to <b>Record my voice</b>: the tick clears.</li>
+  <li>Click <b>Export the reel</b>, keep the tab on screen, play the result with sound.</li>
+  <li>Click <b>Download the listing kit</b> and open the zip.</li>
+  <li>If a download button does nothing in the Canvas preview, see <a href="#share">Save and share</a>.</li>
+ </ul></div>
+</div></section>
+
+
+
+<section id="l4"><div class="wrap">
+ <h2>Prompt 4. Gemini looks at the photos (optional)</h2>
+ <p class="sub">Adds a "look at my photos" step: Gemini names the rooms and sets the walk order. Try it after the core build works. If your Gemini features cannot read images, the room names stay typed by hand, and everything else still works.</p>
+ <div class="prompt"><div class="tag">Paste in Canvas</div><pre>Keep everything that already works exactly as it is. Only add what I ask below.
+
+Add a "Gemini, look at my photos" button to Station 2. It sends each ticked reel photo to Gemini as a small 512 pixel JPEG, in order, and asks for: the room name in at most 3 words, one true visible detail in at most 8 words, a quality flag (good, dark, blurry or tilted) with a tip of at most 10 words, and the best walk order for a reel (entrance or living room first, then kitchen, bedrooms, bathrooms, balcony or view). Only describe what is actually visible. Fill in the room names, show each detail and flag under its thumbnail, and apply the walk order to the Reel photos list. Then use the details in the photo lines sent with "Write my kit with Gemini". If Gemini cannot read images here, show the message "Type the room names yourself" and change nothing.</pre><button class="copy" type="button">Copy</button></div>
+ <div class="prompt"><div class="tag">Polish (send one at a time, any time)</div><pre>Keep everything that already works. Make the layout work on a phone screen.
+Add a "Start over" button that clears the kit but keeps the facts.
+Add 5 quick edit chips above "Change it": Hold the living room longer, Use a slow pull out on page 2, Swap pages 3 and 4, Punchier on screen text, Dusk look with luxe music.</pre><button class="copy" type="button">Copy</button></div>
+</div></section>
+
+<section id="run"><div class="wrap">
+ <h2>Run it with your listing</h2>
+ <ol class="steps">
+  <li><b>Facts:</b> replace the example with your home. Leave out anything you do not know. Contact stays 0000000000 for practice.</li>
+  <li><b>Photos:</b> drop 4 to 8 photos, name the rooms (or let Gemini look), order them as a buyer walks. Click Use these photos.</li>
+  <li><b>Kit:</b> Write my kit with Gemini. Read the Fact check first.</li>
+  <li><b>Price card:</b> pick a look, check the price, Download PNG.</li>
+  <li><b>Voice:</b> make the AI voice, or record the script in one take, or choose No voice.</li>
+  <li><b>Reel:</b> Play, ask for one change, then Export the reel.</li>
+  <li><b>Download:</b> the listing kit zip, with the reel, price card, kit text, voice and photos.</li>
+ </ol>
+</div></section>
+
+<section id="share"><div class="wrap">
+ <h2>Save and share</h2>
+ <ul class="steps">
+  <li><b>It saves itself.</b> Canvas auto saves the app in this chat. Open the chat again from your Gemini history to reuse it for every listing.</li>
+  <li><b>Share with your team:</b> click <b>Share &amp; export</b>, then <b>Share</b>, and copy the link. Anyone with the link can view the app and edit the data it holds, so share it only with people you trust.</li>
+  <li><b>If downloads do nothing in the preview:</b> click <b>Copy kit JSON</b> first. Then <b>Share &amp; export</b>, <b>Copy contents</b>, paste into a plain text editor, save as <b>listing-studio.html</b> and open it in Chrome. Paste the kit JSON into the Kit JSON tab, load your photos and voice, and export there. Gemini buttons only work inside Gemini, but the reel, card and downloads all work in the file.</li>
+ </ul>
+</div></section>
+
+
+
+<section id="studio"><div class="wrap">
+ <h2>Option B: the same build in Google AI Studio</h2>
+ <p class="sub">For members who want a real web app with its own address. Also free to build.</p>
+ <ol class="steps">
+  <li>Open <a href="https://aistudio.google.com/apps">aistudio.google.com/apps</a> and sign in.</li>
+  <li>Paste Prompt 1 with one extra line at the very top: "Build this as an AI Studio app instead of one HTML file. Call Gemini only from server side code with the gemini-3.8-flash model."</li>
+  <li>Send Prompts 2, 3 and 4 the same way. You do not need "Add Gemini features": AI Studio connects Gemini for you and keeps the key on the server.</li>
+  <li>Bonus in AI Studio: ask for "an AI voice button that calls gemini-3.8-flash-tts with the voice Kore, sending only the script". The speech model is on the free tier. Tick "This is an AI voice" when you use it.</li>
+  <li>Share it from AI Studio, or publish it. Once published, every visitor's Gemini use runs on your key, so watch your usage.</li>
+ </ol>
+ <p class="sub">The full step by step AI Studio version, with login, credits and a live room for classes, is in the separate guide "Listing Studio Dashboard: Full Build in Google AI Studio".</p>
+</div></section>
+
+<section id="rules"><div class="wrap">
+ <h2>Honesty rules and before you post</h2>
+ <div class="qa">
+  <div><b>1. Light fix only.</b>The app only brightens and balances. It never adds furniture, rooms or a better view.</div>
+  <div><b>2. Every number from your facts.</b>If it is not in the facts, it is not in the kit. Read the Fact check first.</div>
+  <div><b>3. AI voice is always labelled.</b>Your own voice needs no label. An AI voice shows "Voice created with AI" on the reel and in the caption.</div>
+ </div>
+ <p style="margin-top:16px"><b>Before you post, tick all six:</b> the owner approved the reel and the copy · price, carpet area, floor and possession match the facts · photos are light fixed only · the AI voice label is on if you used one · the contact number is real, not 0000000000 · you watched it once on your phone with sound.</p>
+</div></section>
+
+<footer><div class="wrap">Tool names, buttons and plans checked on 27 November 2026: <a href="https://support.google.com/gemini/answer/16047321?hl=en">Create docs, apps and more with Canvas</a> · <a href="https://gemini.google/gp/about/?hl=en">Gemini plans</a> · <a href="https://ai.google.dev/gemini-api/docs/aistudio-build-mode">Build apps in Google AI Studio</a> · <a href="https://ai.google.dev/pricing">Gemini API pricing and free tier</a>. HOI.</div></footer>
+
+<script>
+document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(!b)return;const t=b.parentElement.querySelector('pre').textContent;
+ const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)};
+ if(navigator.clipboard){navigator.clipboard.writeText(t).then(done).catch(()=>{const r=document.createRange();r.selectNodeContents(b.parentElement.querySelector('pre'));const s=getSelection();s.removeAllRanges();s.addRange(r)})}});
+</script>
+
+</body>
+</html>
+
+</body></html>
