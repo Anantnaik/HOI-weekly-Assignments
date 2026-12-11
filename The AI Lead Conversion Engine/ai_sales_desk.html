@@ -1,0 +1,4780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Sales Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+
+    :root{
+      --s1:8px;
+      --s2:12px;
+      --s3:16px;
+      --s4:24px;
+      --s5:32px;
+
+      --bg-page:#0B1020;
+      --bg-panel:#121A2E;
+      --bg-card:#18223C;
+      --bg-raised:#1E2A4A;
+      --border:#2A3A5E;
+      --text-primary:#E8EEF9;
+      --text-muted:#93A3C4;
+      --gold:#FFB547;
+      --hot:#FF5F57;
+      --warm:#FFB547;
+      --cold:#58A6FF;
+      --green:#3FD98B;
+      --red:#FF5F57;
+    }
+
+    html,body{
+      margin:0;
+      padding:0;
+      background:var(--bg-page);
+      color:var(--text-primary);
+      font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+      font-size:14px;
+      line-height:1.5;
+      -webkit-font-smoothing:antialiased;
+      overflow-x:hidden;
+    }
+
+    h1,h2,h3,h4,.num{
+      font-family:'Space Grotesk',sans-serif;
+      margin:0;
+      letter-spacing:-0.02em;
+    }
+
+    p{
+      margin:0;
+    }
+
+    .mono-label{
+      font-family:'JetBrains Mono',monospace;
+      font-size:11px;
+      line-height:1.4;
+      text-transform:uppercase;
+      letter-spacing:0.12em;
+      color:var(--text-muted);
+    }
+
+    .mono-label.gold{
+      color:var(--gold);
+    }
+
+    .app{
+      display:grid;
+      grid-template-columns:220px minmax(0,1fr);
+      min-height:100vh;
+    }
+
+    .main{
+      min-width:0;
+      overflow-x:hidden;
+      display:flex;
+      flex-direction:column;
+    }
+
+    /* Sidebar */
+    .sidebar{
+      background:var(--bg-panel);
+      border-right:1px solid var(--border);
+      padding:var(--s3);
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      position:sticky;
+      top:0;
+      height:100vh;
+      z-index:20;
+      min-width:0;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:var(--s1);
+      padding:var(--s1) var(--s2);
+      margin-bottom:var(--s4);
+      font-family:'Space Grotesk',sans-serif;
+      font-weight:700;
+      font-size:17px;
+      color:var(--text-primary);
+    }
+
+    .brand-dot{
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:var(--gold);
+      box-shadow:0 0 12px rgba(255,181,71,0.7);
+      flex-shrink:0;
+    }
+
+    .nav-list{
+      display:flex;
+      flex-direction:column;
+    }
+
+    .nav-item{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      margin-bottom:4px;
+      border-radius:8px;
+      border:none;
+      background:transparent;
+      color:var(--text-muted);
+      font-family:'Inter',sans-serif;
+      font-size:13px;
+      font-weight:500;
+      cursor:pointer;
+      text-align:left;
+      position:relative;
+      transition:background 240ms cubic-bezier(.2,.7,.2,1), color 240ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .nav-item:hover{
+      background:rgba(30,42,74,0.6);
+      color:var(--text-primary);
+    }
+
+    .nav-item.active{
+      background:var(--bg-raised);
+      color:var(--text-primary);
+    }
+
+    .nav-item.active::before{
+      content:'';
+      position:absolute;
+      left:0;
+      top:6px;
+      bottom:6px;
+      width:3px;
+      border-radius:0 3px 3px 0;
+      background:var(--gold);
+    }
+
+    .nav-item svg{
+      width:16px;
+      height:16px;
+      flex-shrink:0;
+    }
+
+    .sidebar-status{
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:var(--s3);
+      min-width:0;
+    }
+
+    .status-head{
+      display:flex;
+      align-items:center;
+      gap:var(--s1);
+      margin-bottom:var(--s1);
+    }
+
+    .status-dot{
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:var(--text-muted);
+      flex-shrink:0;
+    }
+
+    .status-dot.working{
+      background:var(--gold);
+      box-shadow:0 0 0 4px rgba(255,181,71,0.2);
+      animation:pulseDot 1.4s infinite cubic-bezier(.2,.7,.2,1);
+    }
+
+    .status-dot.done{
+      background:var(--green);
+    }
+
+    .status-dot.failed{
+      background:var(--red);
+    }
+
+    @keyframes pulseDot{
+      0%{box-shadow:0 0 0 0 rgba(255,181,71,0.45);}
+      70%{box-shadow:0 0 0 7px rgba(255,181,71,0);}
+      100%{box-shadow:0 0 0 0 rgba(255,181,71,0);}
+    }
+
+    .status-msg{
+      font-size:12px;
+      color:var(--text-muted);
+      overflow-wrap:anywhere;
+      word-break:break-word;
+    }
+
+    /* Top Bar */
+    .topbar{
+      background:var(--bg-panel);
+      border-bottom:1px solid var(--border);
+      padding:var(--s2) var(--s4);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:var(--s3);
+      flex-wrap:wrap;
+      position:sticky;
+      top:0;
+      z-index:15;
+    }
+
+    .topbar-left{
+      display:flex;
+      align-items:center;
+      gap:var(--s3);
+      flex-wrap:wrap;
+      min-width:0;
+      flex:1;
+    }
+
+    .biz-badge{
+      font-family:'Space Grotesk',sans-serif;
+      font-weight:600;
+      font-size:15px;
+      color:var(--text-primary);
+      white-space:nowrap;
+    }
+
+    .search-wrap{
+      position:relative;
+      flex:1;
+      max-width:300px;
+      min-width:160px;
+    }
+
+    .search-input{
+      width:100%;
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:var(--s1) var(--s2);
+      color:var(--text-primary);
+      font-family:'Inter',sans-serif;
+      font-size:13px;
+      outline:none;
+      transition:border-color 240ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .search-input:focus{
+      border-color:var(--gold);
+    }
+
+    .topbar-right{
+      display:flex;
+      align-items:center;
+      gap:var(--s2);
+      flex-wrap:wrap;
+    }
+
+    .agent-ring-pill{
+      display:flex;
+      align-items:center;
+      gap:var(--s1);
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:var(--s1) var(--s2);
+      font-family:'JetBrains Mono',monospace;
+      font-size:11px;
+      color:var(--text-muted);
+    }
+
+    .switch-label{
+      display:flex;
+      align-items:center;
+      gap:var(--s1);
+      cursor:pointer;
+      font-size:12px;
+      color:var(--text-muted);
+      user-select:none;
+    }
+
+    .switch-track{
+      width:34px;
+      height:20px;
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:999px;
+      position:relative;
+      transition:background 240ms cubic-bezier(.2,.7,.2,1), border-color 240ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .switch-thumb{
+      width:14px;
+      height:14px;
+      border-radius:999px;
+      background:var(--text-muted);
+      position:absolute;
+      top:2px;
+      left:2px;
+      transition:transform 240ms cubic-bezier(.2,.7,.2,1), background 240ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .switch-input{
+      display:none;
+    }
+
+    .switch-input:checked + .switch-track{
+      background:rgba(255,181,71,0.16);
+      border-color:var(--gold);
+    }
+
+    .switch-input:checked + .switch-track .switch-thumb{
+      transform:translateX(14px);
+      background:var(--gold);
+    }
+
+    /* Buttons */
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:var(--s1);
+      padding:var(--s1) var(--s3);
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:var(--bg-card);
+      color:var(--text-primary);
+      font-family:'Inter',sans-serif;
+      font-size:13px;
+      font-weight:500;
+      cursor:pointer;
+      transition:transform 200ms cubic-bezier(.2,.7,.2,1), box-shadow 240ms cubic-bezier(.2,.7,.2,1), border-color 240ms cubic-bezier(.2,.7,.2,1), background 240ms cubic-bezier(.2,.7,.2,1);
+      text-decoration:none;
+    }
+
+    .btn:hover{
+      border-color:var(--gold);
+      box-shadow:0 0 16px rgba(255,181,71,0.22);
+    }
+
+    .btn:active{
+      transform:translateY(1px);
+    }
+
+    .btn:disabled{
+      opacity:0.5;
+      cursor:not-allowed;
+      box-shadow:none;
+    }
+
+    .btn-gold{
+      background:var(--gold);
+      color:#0B1020;
+      border-color:var(--gold);
+      font-weight:600;
+    }
+
+    .btn-gold:hover{
+      background:#ffc164;
+      border-color:#ffc164;
+      box-shadow:0 0 20px rgba(255,181,71,0.38);
+    }
+
+    .btn-sm{
+      padding:var(--s1) var(--s2);
+      font-size:12px;
+    }
+
+    /* Pages */
+    .page{
+      max-width:1280px;
+      width:100%;
+      margin:0 auto;
+      padding:var(--s4);
+      animation:pageFade 200ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .page.hidden{
+      display:none;
+    }
+
+    @keyframes pageFade{
+      from{opacity:0;transform:translateY(4px);}
+      to{opacity:1;transform:translateY(0);}
+    }
+
+    .section-gap{
+      margin-bottom:var(--s4);
+    }
+
+    .page-header{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:var(--s3);
+      flex-wrap:wrap;
+      margin-bottom:var(--s4);
+    }
+
+    .page-title{
+      font-size:24px;
+      font-weight:700;
+      margin-top:var(--s1);
+    }
+
+    /* Cards */
+    .card{
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:var(--s3);
+      min-width:0;
+      box-shadow:0 8px 24px rgba(4,8,20,0.32);
+      transition:transform 280ms cubic-bezier(.2,.7,.2,1), box-shadow 280ms cubic-bezier(.2,.7,.2,1), border-color 280ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .card:hover{
+      transform:translateY(-2px);
+      box-shadow:0 14px 30px rgba(4,8,20,0.48);
+      border-color:var(--gold);
+    }
+
+    .card-static{
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:var(--s3);
+      min-width:0;
+      box-shadow:0 8px 24px rgba(4,8,20,0.32);
+    }
+
+    .card-text{
+      overflow-wrap:anywhere;
+      word-break:break-word;
+    }
+
+    /* Grids */
+    .stats-grid{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:var(--s3);
+    }
+
+    .stat-val{
+      font-size:28px;
+      font-weight:700;
+      margin:var(--s1) 0;
+      color:var(--text-primary);
+    }
+
+    .stat-bar{
+      height:4px;
+      background:var(--bg-raised);
+      border-radius:999px;
+      overflow:hidden;
+      margin-top:var(--s2);
+    }
+
+    .stat-bar-fill{
+      height:100%;
+      background:var(--gold);
+      border-radius:999px;
+      transition:width 400ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    /* Intake */
+    .intake-top-bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:var(--s2);
+      flex-wrap:wrap;
+      margin-bottom:var(--s2);
+    }
+
+    .upload-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:var(--s1);
+    }
+
+    .intake-controls{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:var(--s3);
+      flex-wrap:wrap;
+      margin-top:var(--s3);
+    }
+
+    .channel-pills{
+      display:flex;
+      flex-wrap:wrap;
+      gap:var(--s1);
+    }
+
+    .pill-btn{
+      padding:var(--s1) var(--s2);
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:var(--bg-raised);
+      color:var(--text-muted);
+      font-size:12px;
+      cursor:pointer;
+      transition:all 220ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .pill-btn.active{
+      border-color:var(--gold);
+      color:var(--gold);
+      background:rgba(255,181,71,0.12);
+    }
+
+    textarea, .text-input{
+      width:100%;
+      background:var(--bg-panel);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:var(--s2);
+      color:var(--text-primary);
+      font-family:'Inter',sans-serif;
+      font-size:13px;
+      outline:none;
+      transition:border-color 240ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    textarea{
+      min-height:140px;
+      resize:vertical;
+    }
+
+    textarea:focus, .text-input:focus{
+      border-color:var(--gold);
+    }
+
+    /* Multimodal Preview Box */
+    .media-preview-card{
+      background:var(--bg-raised);
+      border:1px solid var(--gold);
+      border-radius:12px;
+      padding:var(--s3);
+      margin-bottom:var(--s3);
+      animation:cardEnter 300ms cubic-bezier(.2,.7,.2,1) both;
+    }
+
+    /* Board */
+    .board-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:var(--s3);
+      flex-wrap:wrap;
+      margin-bottom:var(--s3);
+    }
+
+    .board{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+      gap:var(--s3);
+      align-items:start;
+    }
+
+    .board-col{
+      background:var(--bg-panel);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:var(--s3);
+      min-width:0;
+      min-height:240px;
+      transition:border-color 240ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .board-col.drag-over{
+      border-color:var(--gold);
+    }
+
+    .col-bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:var(--s1) var(--s2);
+      border-radius:10px;
+      margin-bottom:var(--s3);
+      font-family:'JetBrains Mono',monospace;
+      font-size:11px;
+      font-weight:600;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+    }
+
+    .col-bar.hot{
+      background:rgba(255,95,87,0.14);
+      color:var(--hot);
+      border:1px solid rgba(255,95,87,0.35);
+    }
+
+    .col-bar.warm{
+      background:rgba(255,181,71,0.14);
+      color:var(--warm);
+      border:1px solid rgba(255,181,71,0.35);
+    }
+
+    .col-bar.cold{
+      background:rgba(88,166,255,0.14);
+      color:var(--cold);
+      border:1px solid rgba(88,166,255,0.35);
+    }
+
+    .lead-stack{
+      display:flex;
+      flex-direction:column;
+      gap:var(--s3);
+      min-width:0;
+    }
+
+    .lead-card{
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:var(--s3);
+      min-width:0;
+      cursor:pointer;
+      animation:cardEnter 340ms cubic-bezier(.2,.7,.2,1) both;
+      transition:transform 260ms cubic-bezier(.2,.7,.2,1), box-shadow 260ms cubic-bezier(.2,.7,.2,1), border-color 260ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .lead-card:hover{
+      transform:translateY(-2px);
+      box-shadow:0 12px 26px rgba(4,8,20,0.5);
+      border-color:var(--gold);
+    }
+
+    @keyframes cardEnter{
+      from{opacity:0;transform:translateY(12px);}
+      to{opacity:1;transform:translateY(0);}
+    }
+
+    .lead-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:var(--s2);
+      margin-bottom:var(--s2);
+      min-width:0;
+    }
+
+    .lead-name-row{
+      display:flex;
+      align-items:center;
+      gap:var(--s1);
+      min-width:0;
+    }
+
+    .lead-name{
+      font-family:'Space Grotesk',sans-serif;
+      font-weight:600;
+      font-size:15px;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+    }
+
+    .lead-snippet{
+      color:var(--text-muted);
+      font-size:13px;
+      margin-bottom:var(--s2);
+      overflow-wrap:anywhere;
+      word-break:break-word;
+      display:-webkit-box;
+      -webkit-line-clamp:2;
+      -webkit-box-orient:vertical;
+      overflow:hidden;
+    }
+
+    .chip-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:var(--s1);
+    }
+
+    .chip{
+      font-family:'JetBrains Mono',monospace;
+      font-size:10px;
+      letter-spacing:0.06em;
+      text-transform:uppercase;
+      padding:3px 8px;
+      border-radius:8px;
+      background:var(--bg-raised);
+      border:1px solid var(--border);
+      color:var(--text-muted);
+      max-width:100%;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+    }
+
+    .chip.gold{
+      color:var(--gold);
+      border-color:rgba(255,181,71,0.4);
+      background:rgba(255,181,71,0.1);
+    }
+
+    .chip.green{
+      color:var(--green);
+      border-color:rgba(63,217,139,0.4);
+      background:rgba(63,217,139,0.1);
+    }
+
+    .chip.red{
+      color:var(--red);
+      border-color:rgba(255,95,87,0.45);
+      background:rgba(255,95,87,0.14);
+    }
+
+    /* Follow-up strip on Desk */
+    .followup-strip{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:var(--s3);
+    }
+
+    /* Morning Briefing Card */
+    .briefing-grid{
+      display:grid;
+      grid-template-columns:1.4fr 1fr;
+      gap:var(--s3);
+      margin-top:var(--s3);
+    }
+
+    .call-order-item{
+      display:flex;
+      align-items:flex-start;
+      gap:var(--s2);
+      padding:var(--s2);
+      background:var(--bg-panel);
+      border:1px solid var(--border);
+      border-radius:12px;
+      margin-bottom:var(--s2);
+      min-width:0;
+    }
+
+    .order-num{
+      width:24px;
+      height:24px;
+      border-radius:999px;
+      background:rgba(255,181,71,0.15);
+      border:1px solid var(--gold);
+      color:var(--gold);
+      font-family:'JetBrains Mono',monospace;
+      font-size:11px;
+      font-weight:600;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+
+    /* Pipeline Relay */
+    .relay-wrap{
+      position:relative;
+      padding:var(--s3) 0;
+    }
+
+    .relay-track{
+      display:grid;
+      grid-template-columns:repeat(9,minmax(0,1fr));
+      gap:var(--s2);
+      position:relative;
+    }
+
+    .relay-node-wrap{
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+      min-width:0;
+      position:relative;
+    }
+
+    .relay-connector{
+      position:absolute;
+      top:56px;
+      right:-12px;
+      width:12px;
+      height:1px;
+      background:var(--border);
+      z-index:1;
+    }
+
+    .relay-travel-dot{
+      position:absolute;
+      top:-3px;
+      left:0;
+      width:7px;
+      height:7px;
+      border-radius:999px;
+      background:var(--gold);
+      box-shadow:0 0 10px var(--gold);
+      opacity:0;
+      pointer-events:none;
+    }
+
+    .relay-travel-dot.active{
+      animation:travelDot 600ms cubic-bezier(.2,.7,.2,1) forwards;
+    }
+
+    @keyframes travelDot{
+      0%{opacity:1;transform:translateX(-4px);}
+      100%{opacity:1;transform:translateX(12px);}
+    }
+
+    .relay-node{
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:var(--s3);
+      min-width:0;
+      min-height:152px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      cursor:pointer;
+      position:relative;
+      z-index:2;
+      transition:opacity 280ms cubic-bezier(.2,.7,.2,1), transform 280ms cubic-bezier(.2,.7,.2,1), border-color 280ms cubic-bezier(.2,.7,.2,1), box-shadow 280ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .relay-node:hover{
+      transform:translateY(-2px);
+      border-color:var(--gold);
+    }
+
+    .relay-node.idle{
+      opacity:0.45;
+    }
+
+    .relay-node.working{
+      opacity:1;
+      border-color:var(--gold);
+      box-shadow:0 0 22px rgba(255,181,71,0.22);
+    }
+
+    .relay-node.done{
+      opacity:1;
+      border-color:rgba(63,217,139,0.5);
+    }
+
+    .relay-node.failed{
+      opacity:1;
+      border-color:var(--red);
+    }
+
+    .node-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:var(--s1);
+      margin-bottom:var(--s1);
+    }
+
+    .node-title{
+      font-family:'Space Grotesk',sans-serif;
+      font-weight:600;
+      font-size:13px;
+      margin-bottom:4px;
+      overflow-wrap:anywhere;
+    }
+
+    .node-job{
+      font-size:11px;
+      color:var(--text-muted);
+      line-height:1.35;
+      margin-bottom:var(--s2);
+      overflow-wrap:anywhere;
+    }
+
+    .node-live{
+      font-family:'JetBrains Mono',monospace;
+      font-size:10px;
+      color:var(--text-muted);
+      overflow-wrap:anywhere;
+      word-break:break-word;
+    }
+
+    .relay-node.working .node-live{
+      color:var(--gold);
+    }
+
+    .relay-node.done .node-live{
+      color:var(--green);
+    }
+
+    .relay-node.failed .node-live{
+      color:var(--red);
+    }
+
+    .handoff-label{
+      margin-top:var(--s1);
+      text-align:center;
+      font-family:'JetBrains Mono',monospace;
+      font-size:10px;
+      letter-spacing:0.1em;
+      text-transform:uppercase;
+      color:var(--text-muted);
+      opacity:0.45;
+      transition:color 280ms cubic-bezier(.2,.7,.2,1), opacity 280ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .handoff-label.ready{
+      color:var(--gold);
+      opacity:1;
+    }
+
+    .step-bar{
+      background:var(--bg-raised);
+      border:1px solid var(--gold);
+      border-radius:16px;
+      padding:var(--s3);
+      margin-top:var(--s3);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:var(--s3);
+      flex-wrap:wrap;
+    }
+
+    /* Ledger Table */
+    .table-wrap{
+      width:100%;
+      overflow-x:auto;
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:16px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:680px;
+    }
+
+    th{
+      text-align:left;
+      padding:var(--s2) var(--s3);
+      border-bottom:1px solid var(--border);
+      font-family:'JetBrains Mono',monospace;
+      font-size:11px;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      color:var(--text-muted);
+      background:var(--bg-panel);
+    }
+
+    td{
+      padding:var(--s2) var(--s3);
+      border-bottom:1px solid var(--border);
+      font-size:13px;
+      vertical-align:top;
+    }
+
+    tr.ledger-row{
+      cursor:pointer;
+      transition:background 200ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    tr.ledger-row:hover{
+      background:var(--bg-raised);
+    }
+
+    .ledger-detail-panel{
+      background:var(--bg-page);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:var(--s3);
+      font-family:'JetBrains Mono',monospace;
+      font-size:12px;
+      color:var(--text-primary);
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+    }
+
+    /* Drawer */
+    .drawer-scrim{
+      position:fixed;
+      inset:0;
+      background:rgba(4,8,20,0.68);
+      z-index:40;
+      opacity:0;
+      pointer-events:none;
+      transition:opacity 280ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .drawer-scrim.open{
+      opacity:1;
+      pointer-events:auto;
+    }
+
+    .drawer{
+      position:fixed;
+      top:0;
+      right:0;
+      bottom:0;
+      width:420px;
+      max-width:100vw;
+      background:var(--bg-panel);
+      border-left:1px solid var(--border);
+      z-index:50;
+      display:flex;
+      flex-direction:column;
+      transform:translateX(100%);
+      transition:transform 320ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .drawer.open{
+      transform:translateX(0);
+    }
+
+    .drawer-header{
+      padding:var(--s3);
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:var(--s2);
+    }
+
+    .drawer-tabs{
+      display:flex;
+      flex-wrap:wrap;
+      gap:var(--s1);
+      padding:var(--s2) var(--s3);
+      border-bottom:1px solid var(--border);
+      background:var(--bg-card);
+    }
+
+    .drawer-tab{
+      padding:var(--s1) var(--s2);
+      border-radius:8px;
+      border:1px solid transparent;
+      background:transparent;
+      color:var(--text-muted);
+      font-size:12px;
+      font-weight:500;
+      cursor:pointer;
+    }
+
+    .drawer-tab.active{
+      background:var(--bg-raised);
+      border-color:var(--gold);
+      color:var(--gold);
+    }
+
+    .drawer-body{
+      padding:var(--s3);
+      overflow-y:auto;
+      flex:1;
+      min-width:0;
+    }
+
+    /* Modal */
+    .modal-scrim{
+      position:fixed;
+      inset:0;
+      background:rgba(4,8,20,0.76);
+      z-index:60;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:var(--s4);
+    }
+
+    .modal-scrim.open{
+      display:flex;
+    }
+
+    .modal-card{
+      background:var(--bg-panel);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:var(--s4);
+      width:100%;
+      max-width:760px;
+      max-height:88vh;
+      overflow-y:auto;
+      box-shadow:0 24px 60px rgba(0,0,0,0.65);
+    }
+
+    .modal-cols{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:var(--s3);
+      margin-top:var(--s3);
+    }
+
+    .mono-block{
+      background:var(--bg-page);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:var(--s3);
+      font-family:'JetBrains Mono',monospace;
+      font-size:12px;
+      color:var(--text-primary);
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+      margin-top:var(--s1);
+    }
+
+    /* Insights */
+    .insights-top{
+      display:grid;
+      grid-template-columns:1.2fr 1fr 1fr 1fr;
+      gap:var(--s3);
+    }
+
+    .charts-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:var(--s3);
+    }
+
+    .svg-draw{
+      stroke-dasharray:600;
+      stroke-dashoffset:600;
+      animation:drawStroke 600ms cubic-bezier(.2,.7,.2,1) forwards;
+    }
+
+    @keyframes drawStroke{
+      to{stroke-dashoffset:0;}
+    }
+
+    .badges-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:var(--s2);
+    }
+
+    .badge-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:var(--s1);
+      padding:var(--s1) var(--s3);
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:var(--bg-card);
+      color:var(--text-muted);
+      font-size:12px;
+      font-weight:500;
+      position:relative;
+      transition:all 280ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .badge-pill.earned{
+      border-color:var(--gold);
+      background:rgba(255,181,71,0.14);
+      color:var(--gold);
+      box-shadow:0 0 18px rgba(255,181,71,0.22);
+    }
+
+    .badge-pill.pulse{
+      animation:badgePulse 700ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    @keyframes badgePulse{
+      0%{transform:scale(1);}
+      40%{transform:scale(1.08);box-shadow:0 0 28px rgba(255,181,71,0.55);}
+      100%{transform:scale(1);}
+    }
+
+    /* Connections & Upgrades */
+    .conn-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:var(--s3);
+    }
+
+    .upgrade-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:var(--s3);
+      flex-wrap:wrap;
+    }
+
+    .upgrade-left{
+      display:flex;
+      align-items:center;
+      gap:var(--s2);
+      min-width:0;
+      flex:1;
+    }
+
+    .sq-badge{
+      width:28px;
+      height:28px;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:'JetBrains Mono',monospace;
+      font-weight:600;
+      font-size:13px;
+      flex-shrink:0;
+    }
+
+    .sq-badge.built{
+      background:rgba(63,217,139,0.14);
+      border:1px solid rgba(63,217,139,0.4);
+      color:var(--green);
+    }
+
+    .sq-badge.plus{
+      background:rgba(255,181,71,0.12);
+      border:1px solid rgba(255,181,71,0.4);
+      color:var(--gold);
+    }
+
+    /* Truth file */
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:var(--s3);
+    }
+
+    .field-group{
+      display:flex;
+      flex-direction:column;
+      gap:var(--s1);
+      min-width:0;
+    }
+
+    .field-group.full{
+      grid-column:1 / -1;
+    }
+
+    /* Timeline */
+    .timeline{
+      display:flex;
+      flex-direction:column;
+      gap:var(--s3);
+      border-left:1px solid var(--border);
+      margin-left:var(--s1);
+      padding-left:var(--s3);
+    }
+
+    .timeline-item{
+      position:relative;
+      min-width:0;
+    }
+
+    .timeline-dot{
+      position:absolute;
+      left:-21px;
+      top:4px;
+      width:9px;
+      height:9px;
+      border-radius:999px;
+      background:var(--gold);
+      box-shadow:0 0 8px rgba(255,181,71,0.5);
+    }
+
+    /* Toast */
+    .toast-box{
+      position:fixed;
+      bottom:var(--s4);
+      right:var(--s4);
+      background:var(--bg-raised);
+      border:1px solid var(--gold);
+      border-radius:12px;
+      padding:var(--s2) var(--s3);
+      color:var(--text-primary);
+      font-size:13px;
+      z-index:80;
+      opacity:0;
+      transform:translateY(8px);
+      pointer-events:none;
+      transition:opacity 220ms cubic-bezier(.2,.7,.2,1), transform 220ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    .toast-box.show{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width:1180px){
+      .handoff-label{
+        display:none;
+      }
+      .relay-track{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+      }
+      .relay-connector{
+        display:none;
+      }
+    }
+
+    @media (max-width:1100px){
+      .board{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+      .stats-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+      .insights-top{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+      .briefing-grid{
+        grid-template-columns:minmax(0,1fr);
+      }
+    }
+
+    @media (max-width:900px){
+      .app{
+        grid-template-columns:minmax(0,1fr);
+        padding-bottom:64px;
+      }
+      .sidebar{
+        position:fixed;
+        top:auto;
+        bottom:0;
+        left:0;
+        right:0;
+        height:auto;
+        flex-direction:row;
+        padding:var(--s1) var(--s2);
+        border-right:none;
+        border-top:1px solid var(--border);
+      }
+      .brand, .sidebar-status{
+        display:none;
+      }
+      .nav-list{
+        flex-direction:row;
+        justify-content:space-around;
+        width:100%;
+      }
+      .nav-item{
+        flex-direction:column;
+        gap:4px;
+        padding:6px 8px;
+        margin-bottom:0;
+        font-size:10px;
+      }
+      .nav-item.active::before{
+        top:0;
+        bottom:auto;
+        left:8px;
+        right:8px;
+        width:auto;
+        height:3px;
+        border-radius:0 0 3px 3px;
+      }
+      .toast-box{
+        bottom:76px;
+      }
+    }
+
+    @media (max-width:760px){
+      .board{
+        grid-template-columns:minmax(0,1fr);
+      }
+      .relay-track{
+        grid-template-columns:minmax(0,1fr);
+      }
+      .charts-grid{
+        grid-template-columns:minmax(0,1fr);
+      }
+      .form-grid{
+        grid-template-columns:minmax(0,1fr);
+      }
+      .modal-cols{
+        grid-template-columns:minmax(0,1fr);
+      }
+    }
+
+    @media (max-width:480px){
+      .stats-grid{
+        grid-template-columns:minmax(0,1fr);
+      }
+      .insights-top{
+        grid-template-columns:minmax(0,1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{
+        animation:none !important;
+        transition:none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>AI Sales Desk</span>
+        </div>
+        <nav class="nav-list" id="navList">
+          <button class="nav-item active" data-page="desk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Desk</span>
+          </button>
+          <button class="nav-item" data-page="pipeline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><line x1="7" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="17" y2="12"/></svg>
+            <span>Pipeline</span>
+          </button>
+          <button class="nav-item" data-page="insights">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Insights</span>
+          </button>
+          <button class="nav-item" data-page="connections">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Connections</span>
+          </button>
+          <button class="nav-item" data-page="truth">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Truth File</span>
+          </button>
+          <button class="nav-item" data-page="upgrades">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>Upgrades</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-status">
+        <div class="status-head">
+          <span class="status-dot" id="sidebarDot"></span>
+          <span class="mono-label gold" id="sidebarAgentName">IDLE</span>
+        </div>
+        <div class="status-msg" id="sidebarAgentMsg">Ready to process enquiries</div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="biz-badge" id="topbarBizName">Shree Properties</span>
+          <div class="search-wrap">
+            <input type="text" class="search-input" id="searchInput" placeholder="Filter leads by name, message, tag..." />
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="agent-ring-pill" title="Agents finished in current run">
+            <svg width="16" height="16" viewBox="0 0 20 20">
+              <circle cx="10" cy="10" r="7" fill="none" stroke="#2A3A5E" stroke-width="2.5"/>
+              <circle id="topRingArc" cx="10" cy="10" r="7" fill="none" stroke="#FFB547" stroke-width="2.5" stroke-dasharray="44" stroke-dashoffset="44" transform="rotate(-90 10 10)"/>
+            </svg>
+            <span id="agentProgressText">0 of 9</span>
+          </div>
+
+          <label class="switch-label">
+            <input type="checkbox" class="switch-input" id="stepModeToggle" />
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span>Step mode</span>
+          </label>
+
+          <button class="btn btn-sm" id="muteToggleBtn" title="Toggle Web Audio sound effects">Sound On</button>
+          <button class="btn btn-gold" id="topRunBtn">Run the agents</button>
+        </div>
+      </header>
+
+      <!-- PAGE 1: DESK -->
+      <main id="page-desk" class="page">
+        <!-- Tomorrow Morning Briefing Card (shown once Agent 8 runs) -->
+        <section id="morningBriefingSection" class="section-gap" style="display:none;"></section>
+
+        <!-- 4 Stat Tiles -->
+        <section class="stats-grid section-gap">
+          <div class="card">
+            <div class="mono-label">Total leads</div>
+            <div class="stat-val num" id="statTotal">0</div>
+            <div class="stat-bar"><div class="stat-bar-fill" id="barTotal" style="width:0%"></div></div>
+          </div>
+          <div class="card">
+            <div class="mono-label">Hot leads</div>
+            <div class="stat-val num" id="statHot" style="color:var(--hot);">0</div>
+            <div class="stat-bar"><div class="stat-bar-fill" id="barHot" style="width:0%;background:var(--hot);"></div></div>
+          </div>
+          <div class="card">
+            <div class="mono-label">Replies ready</div>
+            <div class="stat-val num" id="statReplies" style="color:var(--green);">0</div>
+            <div class="stat-bar"><div class="stat-bar-fill" id="barReplies" style="width:0%;background:var(--green);"></div></div>
+          </div>
+          <div class="card">
+            <div class="mono-label">Pipeline value</div>
+            <div class="stat-val num" id="statValue" style="color:var(--gold);">Rs 0</div>
+            <div class="stat-bar"><div class="stat-bar-fill" id="barValue" style="width:0%"></div></div>
+          </div>
+        </section>
+
+        <!-- Intake Card -->
+        <section class="card-static section-gap">
+          <div class="intake-top-bar">
+            <span class="mono-label gold">Enquiry Intake</span>
+            <div class="upload-row">
+              <input type="file" id="voiceInput" accept=".mp3,.wav,.m4a,.ogg,.webm,audio/*" style="display:none" />
+              <input type="file" id="shotInput" accept=".jpg,.jpeg,.png,.webp,image/*" style="display:none" />
+              <input type="file" id="csvInput" accept=".csv,text/csv" style="display:none" />
+              <button class="btn btn-sm" id="uploadVoiceBtn">Upload a voice note</button>
+              <button class="btn btn-sm" id="uploadShotBtn">Upload a screenshot</button>
+              <button class="btn btn-sm" id="uploadCsvBtn">Upload a CSV</button>
+            </div>
+          </div>
+
+          <div id="mediaPreviewContainer"></div>
+
+          <textarea id="intakeTextarea" placeholder="Paste your WhatsApp chat export, Instagram DMs, website form entries or portal emails here"></textarea>
+
+          <div class="intake-controls">
+            <div class="channel-pills" id="channelPicker">
+              <button class="pill-btn active" data-ch="Mixed">Mixed</button>
+              <button class="pill-btn" data-ch="WhatsApp">WhatsApp</button>
+              <button class="pill-btn" data-ch="Instagram">Instagram</button>
+              <button class="pill-btn" data-ch="Website form">Website form</button>
+              <button class="pill-btn" data-ch="Portal">Portal</button>
+            </div>
+            <div class="upload-row">
+              <button class="btn" id="loadSampleBtn">Load sample leads</button>
+              <button class="btn btn-gold" id="deskRunBtn">Run the agents</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Follow-ups Due Today & Tomorrow Strip -->
+        <section id="deskFollowupsSection" class="section-gap" style="display:none;">
+          <div class="board-header">
+            <div>
+              <div class="mono-label gold">Action Queue</div>
+              <h2 style="font-size:18px;margin-top:4px;">Follow ups due today and tomorrow</h2>
+            </div>
+          </div>
+          <div class="followup-strip" id="deskFollowupsList"></div>
+        </section>
+
+        <!-- Lead Board -->
+        <section>
+          <div class="board-header">
+            <div>
+              <div class="mono-label">Scored Pipeline Board</div>
+              <h2 style="font-size:18px;margin-top:4px;">Active Enquiries</h2>
+            </div>
+            <button class="btn btn-sm" id="exportCsvBtn">Export CSV</button>
+          </div>
+
+          <div class="board">
+            <div class="board-col" data-temp="hot" id="col-hot">
+              <div class="col-bar hot">
+                <span>HOT</span>
+                <span id="count-hot">0</span>
+              </div>
+              <div class="lead-stack" id="stack-hot"></div>
+            </div>
+
+            <div class="board-col" data-temp="warm" id="col-warm">
+              <div class="col-bar warm">
+                <span>WARM</span>
+                <span id="count-warm">0</span>
+              </div>
+              <div class="lead-stack" id="stack-warm"></div>
+            </div>
+
+            <div class="board-col" data-temp="cold" id="col-cold">
+              <div class="col-bar cold">
+                <span>COLD</span>
+                <span id="count-cold">0</span>
+              </div>
+              <div class="lead-stack" id="stack-cold"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- PAGE 2: PIPELINE -->
+      <main id="page-pipeline" class="page hidden">
+        <div class="page-header">
+          <div>
+            <div class="mono-label gold">9-Agent Autonomous Relay</div>
+            <h1 class="page-title">Sales Desk Pipeline</h1>
+          </div>
+          <div class="upload-row">
+            <button class="btn" id="retryAgentBtn" style="display:none;border-color:var(--red);color:var(--red);">Try this agent again</button>
+            <button class="btn btn-gold" id="pipelineRunBtn">Run the agents</button>
+          </div>
+        </div>
+
+        <section class="relay-wrap section-gap">
+          <div class="relay-track" id="relayTrack"></div>
+          <div id="stepModeBar" class="step-bar" style="display:none;"></div>
+          <p class="mono-label" style="margin-top:var(--s3);text-align:center;">Click any agent to see its exact instructions, what it received and what it produced.</p>
+        </section>
+
+        <section>
+          <div class="board-header">
+            <div>
+              <div class="mono-label gold">Immutable Execution Proof</div>
+              <h2 style="font-size:18px;margin-top:4px;">The Agent Ledger</h2>
+            </div>
+            <button class="btn btn-sm" id="downloadLedgerBtn">Download ledger CSV</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Agent</th>
+                  <th>Action</th>
+                  <th>In</th>
+                  <th>Out</th>
+                  <th>Took</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- PAGE 3: INSIGHTS -->
+      <main id="page-insights" class="page hidden">
+        <div class="page-header">
+          <div>
+            <div class="mono-label gold">Desk Health & Conversion Intelligence</div>
+            <h1 class="page-title">Insights</h1>
+          </div>
+        </div>
+
+        <section class="insights-top section-gap">
+          <div class="card-static" style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+            <div class="mono-label" style="margin-bottom:var(--s1);">Desk Score</div>
+            <svg width="200" height="114" viewBox="0 0 200 114">
+              <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#2A3A5E" stroke-width="14" stroke-linecap="round"/>
+              <path id="deskGaugeArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#FFB547" stroke-width="14" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3"/>
+              <g id="deskGaugeNeedle" transform="rotate(-90 100 100)" style="transition:transform 500ms cubic-bezier(.2,.7,.2,1);">
+                <line x1="100" y1="100" x2="100" y2="32" stroke="#FFB547" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="100" cy="100" r="6" fill="#FFB547"/>
+              </g>
+              <text id="deskGaugeNum" x="100" y="88" text-anchor="middle" fill="#E8EEF9" font-family="Space Grotesk" font-size="22" font-weight="700">0</text>
+            </svg>
+            <p class="card-text" style="font-size:12px;color:var(--text-muted);margin-top:var(--s1);">Replies ready, leads with evidence, and follow ups planned as a share of all leads.</p>
+          </div>
+
+          <div class="card">
+            <div class="mono-label">Pipeline value</div>
+            <div class="stat-val num" id="insValue" style="color:var(--gold);">Rs 0</div>
+            <p style="font-size:12px;color:var(--text-muted);">Estimated active deal value</p>
+          </div>
+
+          <div class="card">
+            <div class="mono-label">Average lead score</div>
+            <div class="stat-val num" id="insAvgScore">0</div>
+            <p style="font-size:12px;color:var(--text-muted);">Out of 100 across all leads</p>
+          </div>
+
+          <div class="card">
+            <div class="mono-label">Leads with no reply yet</div>
+            <div class="stat-val num" id="insNoReply">0</div>
+            <p style="font-size:12px;color:var(--text-muted);">Awaiting Reply Writer</p>
+          </div>
+        </section>
+
+        <section class="charts-grid section-gap" id="chartsContainer"></section>
+
+        <section id="lossAnalystSection" class="section-gap" style="display:none;"></section>
+
+        <section class="card-static">
+          <div class="mono-label gold" style="margin-bottom:var(--s2);">Desk Achievements</div>
+          <div class="badges-row" id="badgesRow"></div>
+        </section>
+      </main>
+
+      <!-- PAGE 4: CONNECTIONS -->
+      <main id="page-connections" class="page hidden">
+        <div class="page-header">
+          <div>
+            <div class="mono-label gold">Zero-Setup Handshakes</div>
+            <h1 class="page-title">Connections</h1>
+          </div>
+        </div>
+
+        <section class="conn-grid section-gap" id="readyConnectionsGrid"></section>
+
+        <div style="border-top:1px solid var(--border);margin:var(--s4) 0;"></div>
+        <div class="mono-label" style="margin-bottom:var(--s3);">Upgrades</div>
+        <section class="conn-grid" id="upgradeConnectionsGrid"></section>
+      </main>
+
+      <!-- PAGE 5: TRUTH FILE -->
+      <main id="page-truth" class="page hidden">
+        <div class="page-header">
+          <div>
+            <div class="mono-label gold">Single Source of Truth</div>
+            <h1 class="page-title">Truth File</h1>
+          </div>
+          <button class="btn btn-gold" id="saveTruthBtn">Save the Truth File</button>
+        </div>
+
+        <div class="card-static section-gap" style="border-color:rgba(255,181,71,0.45);">
+          <p class="card-text" style="margin-bottom:var(--s1);">This is the only truth your agents may use. Anything not written here will never appear in a reply.</p>
+          <p class="mono-label gold">Prefilled with an example business (Shree Properties) for you to replace with your own details.</p>
+        </div>
+
+        <form id="truthForm" class="card-static form-grid">
+          <div class="field-group">
+            <label class="mono-label" for="tfBusinessName">Business name</label>
+            <input type="text" class="text-input" id="tfBusinessName" />
+          </div>
+          <div class="field-group">
+            <label class="mono-label" for="tfContact">Contact number</label>
+            <input type="text" class="text-input" id="tfContact" />
+          </div>
+          <div class="field-group full">
+            <label class="mono-label" for="tfWhatYouSell">What you sell</label>
+            <input type="text" class="text-input" id="tfWhatYouSell" />
+          </div>
+          <div class="field-group full">
+            <label class="mono-label" for="tfPriceList">Price list</label>
+            <textarea id="tfPriceList"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="mono-label" for="tfTimings">Timings</label>
+            <input type="text" class="text-input" id="tfTimings" />
+          </div>
+          <div class="field-group">
+            <label class="mono-label" for="tfAreas">Service areas</label>
+            <input type="text" class="text-input" id="tfAreas" />
+          </div>
+          <div class="field-group full">
+            <label class="mono-label" for="tfNeverPromise">What we never promise</label>
+            <textarea id="tfNeverPromise"></textarea>
+          </div>
+        </form>
+      </main>
+
+      <!-- PAGE 6: UPGRADES -->
+      <main id="page-upgrades" class="page hidden">
+        <div class="page-header">
+          <div>
+            <div class="mono-label gold">Capability Roadmap</div>
+            <h1 class="page-title">Upgrades</h1>
+          </div>
+        </div>
+        <div id="upgradesContainer"></div>
+        <p class="mono-label" style="margin-top:var(--s4);text-align:center;">Prices are suggested starting points, not market data.</p>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-over Lead Detail Drawer -->
+  <div class="drawer-scrim" id="drawerScrim"></div>
+  <aside class="drawer" id="leadDrawer">
+    <div class="drawer-header">
+      <div style="min-width:0;">
+        <div class="mono-label" id="drawerMeta">CHANNEL</div>
+        <h3 id="drawerTitle" style="font-size:18px;margin-top:4px;">Lead Details</h3>
+      </div>
+      <button class="btn btn-sm" id="closeDrawerBtn">Close</button>
+    </div>
+    <div class="drawer-tabs" id="drawerTabs">
+      <button class="drawer-tab active" data-tab="message">Message</button>
+      <button class="drawer-tab" data-tab="score">Score</button>
+      <button class="drawer-tab" data-tab="reply">Reply</button>
+      <button class="drawer-tab" data-tab="followup">Follow up</button>
+      <button class="drawer-tab" data-tab="callprep">Call prep</button>
+      <button class="drawer-tab" data-tab="journey">Journey</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Agent Inspector Modal -->
+  <div class="modal-scrim" id="inspectorScrim">
+    <div class="modal-card" id="inspectorModal">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);">
+        <div>
+          <div class="mono-label gold" id="inspAgentNum">AGENT 01</div>
+          <h2 id="inspAgentName" style="font-size:20px;margin-top:4px;">Intake</h2>
+          <p id="inspAgentJob" style="color:var(--text-muted);font-size:13px;margin-top:4px;"></p>
+        </div>
+        <button class="btn btn-sm" id="closeInspectorBtn">X</button>
+      </div>
+
+      <div style="margin-top:var(--s3);">
+        <div class="mono-label">Its instructions</div>
+        <div class="mono-block" id="inspInstructions"></div>
+      </div>
+
+      <div class="modal-cols">
+        <div style="min-width:0;">
+          <div class="mono-label">What it received</div>
+          <div class="mono-block" id="inspInput"></div>
+        </div>
+        <div style="min-width:0;">
+          <div class="mono-label">What it produced</div>
+          <div class="mono-block" id="inspOutput"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-box" id="toastBox"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const GEMINI_MODEL = 'gemini-3-flash-preview';
+      const GEMINI_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+      const apiKey = '';
+
+      const SAMPLE_LEADS_TEXT = `1. WhatsApp, Priya Sharma, 9800000001: Hi, saw your 2 BHK listing in Wakad. Budget around 85 lakh. Can we do a site visit this Saturday? We need to shift before March.
+2. Instagram DM, Rahul: price kya hai 3bhk ka
+3. Website form, Anjali Deshmukh, 9800000003: Looking for a 2 BHK rental in Baner, budget 25000, family of 4, need covered parking.
+4. WhatsApp voice note, Sunil Patil, 9800000004: Namaskar, mala Hinjewadi madhe 1 BHK bhadyane pahije, budget 16000 paryant.
+5. Portal email, Karan Mehta, 9800000005: Enquiry for 3 BHK in Baner. Budget 1.4 crore. I am comparing three options. What is your best rate?
+6. Instagram DM, Neha: just browsing, what all do you have
+7. WhatsApp, Amit, 9800000007: bhai brokerage kam karoge kya? 2bhk chahiye wakad me
+8. Website form, Fatima Khan, 9800000008: Need a 3 BHK to purchase, budget 1.5 crore, loan pre approved, want a ready possession property, can visit on a weekday evening.`;
+
+      const AGENT_SPECS = [
+        {
+          num: '01',
+          key: 'intake',
+          name: 'Intake',
+          job: 'Turns messy chat, DMs and emails into clean lead rows.',
+          handoff: 'clean leads',
+          liveMsg: 'Reading incoming messages',
+          instructions: `You are Agent 01, Intake, on an Indian real estate sales desk.
+Read the raw customer enquiries provided and extract ONE JSON array of clean lead objects.
+Each object must contain:
+- name: string (customer name if stated, otherwise "Unknown")
+- phone: string (phone number if stated, otherwise "Unknown")
+- channel: string (one of "WhatsApp", "Instagram", "Website form", "Portal", or "Unknown")
+- message: string (their exact words cleaned of timestamps or export headers, never reworded)
+- language: string (the language they wrote in, such as "English", "Hinglish", "Marathi", or "Hindi")
+- received: string (date if visible, otherwise today's date in YYYY-MM-DD format)
+
+Rules:
+- Never invent a name or phone number. Use "Unknown" if missing.
+- Never merge two different people into one lead.
+- Keep the message in the customer's own words.
+- Never use em dashes or en dashes anywhere.`
+        },
+        {
+          num: '02',
+          key: 'qualifier',
+          name: 'Qualifier',
+          job: 'Scores intent from 0 to 100 using direct message quotes.',
+          handoff: 'scores and proof',
+          liveMsg: 'Scoring leads with message proof',
+          instructions: `You are Agent 02, Qualifier. Evaluate every lead against the business Truth File.
+Return ONE JSON array with one object per lead in the same order, containing:
+- lead_id: string (matching the input lead id)
+- score: integer from 0 to 100
+- temperature: string ("hot", "warm", or "cold")
+- evidence: string (a direct quote copied word-for-word from the customer's own message that justifies the score, never your own words)
+- budget_signal: string ("yes", "no", or "unclear")
+- timeline: string (what they said about when, or "not stated")
+- reason: string (one short line explaining the score)
+
+Rules:
+- hot means a budget figure, a clear timeline, or a site visit request.
+- warm means real intent with a missing piece.
+- cold means browsing, or only a price question with nothing else.
+- The evidence MUST be exact text appearing in the customer's message. If there is no such text, score it cold and set evidence to "nothing stated".
+- Never raise a score just because the lead sounds polite or wealthy.
+- Never use em dashes or en dashes.`
+        },
+        {
+          num: '03',
+          key: 'objection',
+          name: 'Objection Spotter',
+          job: 'Names the real blocker and flags rule conflicts.',
+          handoff: 'blockers named',
+          liveMsg: 'Finding the real blocker',
+          instructions: `You are Agent 03, Objection Spotter. For each lead, identify the single main blocker and check if the customer asks for anything listed under "What we never promise" in the Truth File.
+Return ONE JSON array with one object per lead in the same order, containing:
+- lead_id: string
+- objection: string (exactly one of "price", "trust", "timing", "location", "comparing", "browsing", or "none")
+- objection_evidence: string (their exact words showing the blocker, or "none")
+- counter_angle: string (one line on what would move this lead forward, using only facts in the Truth File)
+- conflict: boolean (true if the lead asks for something the Truth File says we never promise, otherwise false)
+- conflict_rule: string (the exact rule from "What we never promise" that was hit, or "")
+
+Rules:
+- Use only the Truth File for counter_angle.
+- Never use em dashes or en dashes.`
+        },
+        {
+          num: '04',
+          key: 'offer',
+          name: 'Offer Matcher',
+          job: 'Picks the exact matching item and price from the Truth File.',
+          handoff: 'offers matched',
+          liveMsg: 'Matching to your rate card',
+          instructions: `You are Agent 04, Offer Matcher. For every lead, pick the best matching item from the Truth File Price list.
+Return ONE JSON array with one object per lead in the same order, containing:
+- lead_id: string
+- offer: string (the exact item name from the Price list, or "nothing in the price list fits" if nothing matches)
+- price_line: string (the exact price text copied word-for-word from the Truth File, or what is missing if nothing fits)
+- why_this: string (one line tying the offer to what the customer asked for)
+- alternatives: array of up to 2 strings (other exact items from the Truth File price list)
+
+Rules:
+- Every price must be copied word for word from the Truth File.
+- Never create or estimate a price.
+- Never use em dashes or en dashes.`
+        },
+        {
+          num: '05',
+          key: 'reply',
+          name: 'Reply Writer',
+          job: 'Writes tailored replies in the buyer language.',
+          handoff: 'drafts ready',
+          liveMsg: 'Writing replies in buyer language',
+          instructions: `You are Agent 05, Reply Writer. Write the exact reply to send each lead using only facts from the Truth File and matched offer.
+Return ONE JSON array with one object per lead in the same order, containing:
+- lead_id: string
+- reply: string (the message to send)
+- language: string (the language used)
+- channel_style: string (how it was shaped for the channel)
+- ask: string (the single clear next step requested)
+
+Rules:
+- Reply in the SAME language the customer wrote in, including Hinglish and Marathi.
+- WhatsApp replies must be at most 60 words with no greeting block.
+- Email replies must be at most 120 words with a Subject: line at the top.
+- Open by answering their actual question, never with "Thank you for your enquiry".
+- Use only the matched offer and exact prices from the Truth File.
+- Address the objection in one sentence.
+- End with exactly one clear next step, such as a site visit slot or callback time.
+- Never invent a discount, offer, date or figure.
+- Never use pressure, false urgency or fake scarcity.
+- Never use em dashes or en dashes.`
+        },
+        {
+          num: '06',
+          key: 'checker',
+          name: 'Checker',
+          job: 'Fact checks every reply against the Truth File.',
+          handoff: 'verified replies',
+          liveMsg: 'Checking replies against Truth File',
+          instructions: `You are Agent 06, Checker. You receive ONLY the Truth File and the draft replies. Verify every claim in each reply against the Truth File.
+Return ONE JSON array with one object per lead in the same order, containing:
+- lead_id: string
+- verdict: string ("pass" or "fail")
+- claims: array of objects, each with { "claim": string, "source": string (exact Truth File line it came from, or "NOT IN TRUTH FILE") }
+- problems: array of strings (short lines describing any unsupported claim or broken "What we never promise" rule)
+- fixed_reply: string (the corrected message with unsupported claims removed when verdict is "fail", or the original reply if "pass")
+
+Rules:
+- Check every price, every date, every promise and every service area.
+- Anything not traceable to the Truth File is a fail.
+- Breaking a "What we never promise" rule is a fail.
+- Do not soften a fail.
+- Never use em dashes or en dashes.`
+        },
+        {
+          num: '07',
+          key: 'followup',
+          name: 'Follow Up Planner',
+          job: 'Plans 4 non-repetitive touches for hot and warm leads.',
+          handoff: 'dated plans',
+          liveMsg: 'Planning 4 touches for active leads',
+          instructions: `You are Agent 07, Follow Up Planner. For every lead that is NOT cold (hot or warm only), build a 4-touch follow-up sequence.
+Return ONE JSON array with one object per non-cold lead, containing:
+- lead_id: string
+- touches: array of exactly 4 objects, each with:
+  - day_offset: integer (1, 3, 7, 15 for hot leads; 2, 5, 12, 30 for warm leads)
+  - channel: string ("WhatsApp", "Call", or "Email")
+  - purpose: string (one short line)
+  - message: string (the actual text to send that day, in the customer's language, at most 40 words)
+
+Rules:
+- Every touch must say something new, never "just following up".
+- Touch 2 answers the objection from a different angle using the Truth File.
+- Touch 4 is a polite close that makes it easy to say no.
+- Use only the Truth File. Never use pressure or false urgency.
+- Never use em dashes or en dashes.`
+        },
+        {
+          num: '08',
+          key: 'briefing',
+          name: 'Briefing',
+          job: 'Builds the morning call order and desk summary.',
+          handoff: 'call list',
+          liveMsg: 'Writing tomorrow morning call list',
+          instructions: `You are Agent 08, Briefing. Review all leads on the desk and create the morning briefing for the sales team.
+Return ONE JSON object with:
+- headline: string (one clear line on the state of the desk)
+- call_order: array of up to 5 objects, prioritized by urgency and score, each with { "name": string, "why_now": string, "opening_line": string (the exact first sentence to say on the call) }
+- at_risk: string (leads going cold or hitting rule conflicts and why)
+- today_number: string (the single most important number to care about today)
+- today_label: string (short label explaining today_number)
+
+Rules:
+- Ground all facts in the leads and Truth File.
+- Never use em dashes or en dashes.`
+        },
+        {
+          num: '09',
+          key: 'loss',
+          name: 'Loss Analyst',
+          job: 'Finds patterns across cold and rule-conflicted leads.',
+          handoff: '',
+          liveMsg: 'Looking for patterns in cold leads',
+          instructions: `You are Agent 09, Loss Analyst. Inspect all cold leads and any leads flagged "Against your rules".
+Return ONE JSON object with:
+- patterns: array of up to 3 objects, each with { "pattern": string, "how_many": integer, "fix": string }
+- biggest_gap: string (the one thing missing from the Truth File that keeps costing leads)
+- worth_reviving: array of up to 3 objects, each with { "name": string, "reason": string }
+
+Rules:
+- Base findings strictly on the cold and rule-flagged leads plus the Truth File.
+- Never use em dashes or en dashes.`
+        }
+      ];
+
+      const state = {
+        truthFile: {
+          businessName: 'Shree Properties',
+          whatYouSell: '1 BHK, 2 BHK and 3 BHK flats in Wakad, Hinjewadi and Baner, Pune. Resale and new. Sale and rent.',
+          priceList: '1 BHK sale 45 to 55 lakh. 2 BHK sale 75 to 95 lakh. 3 BHK sale 1.2 to 1.6 crore. 1 BHK rent 14,000 to 18,000. 2 BHK rent 22,000 to 28,000. Brokerage 1 percent of deal value on sale, one month rent on rental.',
+          timings: 'Site visits Monday to Saturday 10 AM to 6 PM. Sunday by appointment only.',
+          areas: 'Wakad, Hinjewadi, Baner, Balewadi',
+          neverPromise: 'Any discount on brokerage. A fixed possession date. Loan approval. Any price not in the list above.',
+          contact: '0000000000'
+        },
+        selectedChannel: 'Mixed',
+        leads: [],
+        briefing: null,
+        briefingAudioUrl: null,
+        lossAnalysis: null,
+        agents: {},
+        ledger: [],
+        selectedLeadId: null,
+        activeDrawerTab: 'message',
+        searchQuery: '',
+        muted: localStorage.getItem('ai_sales_desk_muted') === '1',
+        stepMode: false,
+        pausedAtIndex: null,
+        isRunning: false,
+        failedAgentIndex: null,
+        earnedBadges: {}
+      };
+
+      AGENT_SPECS.forEach((spec) => {
+        state.agents[spec.key] = {
+          state: 'IDLE',
+          liveMsg: 'Waiting to run',
+          outputSummary: '',
+          durationMs: null,
+          inputSummary: 'No input yet',
+          outputRaw: 'No output yet'
+        };
+      });
+
+      function sanitizeDashes(str) {
+        if (typeof str !== 'string') return str;
+        return str.replace(/[\u2013\u2014]/g, ',');
+      }
+
+      function deepSanitize(obj) {
+        if (typeof obj === 'string') return sanitizeDashes(obj);
+        if (Array.isArray(obj)) return obj.map(deepSanitize);
+        if (obj && typeof obj === 'object') {
+          const out = {};
+          for (const k of Object.keys(obj)) {
+            out[k] = deepSanitize(obj[k]);
+          }
+          return out;
+        }
+        return obj;
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function todayISO() {
+        const d = new Date();
+        return d.toISOString().split('T')[0];
+      }
+
+      function addDaysISO(offset) {
+        const d = new Date();
+        d.setDate(d.getDate() + Number(offset || 0));
+        return d.toISOString().split('T')[0];
+      }
+
+      function formatDisplayDate(iso) {
+        if (!iso) return '';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      function formatTimeNow() {
+        return new Date().toLocaleTimeString('en-GB', { hour12: false });
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toastBox');
+        el.textContent = sanitizeDashes(msg);
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      // Web Audio Sound Effects
+      let audioCtx = null;
+      function getAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        return audioCtx;
+      }
+
+      function playClickSound() {
+        if (state.muted) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') ctx.resume();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(640, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.055);
+          gain.gain.setValueAtTime(0.05, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.065);
+        } catch (e) {}
+      }
+
+      function playChimeSound() {
+        if (state.muted) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') ctx.resume();
+          [523.25, 659.25].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            const start = ctx.currentTime + idx * 0.12;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.06, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.3);
+          });
+        } catch (e) {}
+      }
+
+      // Number Counter Animation
+      function animateNumber(el, targetVal, prefix = '', suffix = '') {
+        if (!el) return;
+        const prev = Number(el.dataset.numVal || 0);
+        el.dataset.numVal = targetVal;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || prev === targetVal) {
+          el.textContent = prefix + targetVal.toLocaleString('en-IN') + suffix;
+          return;
+        }
+        const start = performance.now();
+        const duration = 360;
+        function step(now) {
+          const p = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const cur = Math.round(prev + (targetVal - prev) * eased);
+          el.textContent = prefix + cur.toLocaleString('en-IN') + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      // Gemini API Helpers with Exponential Backoff
+      async function callGeminiJSON(systemInstruction, userPrompt, responseSchema, partsOverride = null) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+        const contents = partsOverride
+          ? [{ role: 'user', parts: partsOverride }]
+          : [{ role: 'user', parts: [{ text: userPrompt }] }];
+
+        const payload = {
+          contents,
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema
+          }
+        };
+
+        let lastErr = null;
+        for (let attempt = 0; attempt < 4; attempt++) {
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) {
+              const errBody = await res.text();
+              throw new Error(`HTTP ${res.status}: ${errBody.slice(0, 120)}`);
+            }
+            const data = await res.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) throw new Error('Empty response from Gemini');
+            return deepSanitize(JSON.parse(text));
+          } catch (err) {
+            lastErr = err;
+            if (attempt < 3) {
+              await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
+            }
+          }
+        }
+        throw lastErr || new Error('Gemini request failed');
+      }
+
+      async function callGeminiMultimodalText(systemInstruction, parts) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ role: 'user', parts }],
+          systemInstruction: { parts: [{ text: systemInstruction }] }
+        };
+
+        let lastErr = null;
+        for (let attempt = 0; attempt < 4; attempt++) {
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) throw new Error('Empty multimodal response');
+            return sanitizeDashes(text.trim());
+          } catch (err) {
+            lastErr = err;
+            if (attempt < 3) {
+              await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
+            }
+          }
+        }
+        throw lastErr || new Error('Multimodal call failed');
+      }
+
+      // Gemini TTS Helper (Base64 16-bit mono PCM -> WAV Blob URL)
+      function pcmToWavBlob(pcmInt16, sampleRate) {
+        const numChannels = 1;
+        const bitsPerSample = 16;
+        const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+        const blockAlign = (numChannels * bitsPerSample) / 8;
+        const dataSize = pcmInt16.byteLength;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+
+        function writeStr(offset, s) {
+          for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+        }
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, byteRate, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, bitsPerSample, true);
+        writeStr(36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        const targetBytes = new Uint8Array(buffer, 44);
+        targetBytes.set(new Uint8Array(pcmInt16.buffer));
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
+
+      async function generateBriefingTTS(scriptText) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TTS_MODEL}:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{
+            parts: [{ text: `Say in a calm, clear Indian English voice: ${scriptText}` }]
+          }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: 'Kore' }
+              }
+            }
+          }
+        };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('TTS endpoint unavailable');
+        const data = await res.json();
+        const part = data?.candidates?.[0]?.content?.parts?.[0];
+        const b64 = part?.inlineData?.data;
+        const mime = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+        if (!b64) throw new Error('No audio data returned');
+
+        const rateMatch = mime.match(/rate=(\d+)/);
+        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const pcm16 = new Int16Array(bytes.buffer);
+        const wavBlob = pcmToWavBlob(pcm16, sampleRate);
+        return URL.createObjectURL(wavBlob);
+      }
+
+      // Ledger Helper
+      function addLedgerRow({ agent, action, inputSummary, outputSummary, tookMs, status, fullOutput }) {
+        const row = {
+          id: 'ldg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          time: formatTimeNow(),
+          agent: sanitizeDashes(agent),
+          action: sanitizeDashes(action),
+          inText: sanitizeDashes(inputSummary),
+          outText: sanitizeDashes(outputSummary),
+          took: tookMs !== null && tookMs !== undefined ? `${tookMs} ms` : '0 ms',
+          status,
+          fullOutput: typeof fullOutput === 'string' ? sanitizeDashes(fullOutput) : JSON.stringify(fullOutput, null, 2),
+          expanded: false
+        };
+        state.ledger.unshift(row);
+        renderLedger();
+      }
+
+      // Truth File Formatter
+      function getTruthFilePromptBlock() {
+        const tf = state.truthFile;
+        return `TRUTH FILE (${tf.businessName}):
+- What we sell: ${tf.whatYouSell}
+- Price list: ${tf.priceList}
+- Timings: ${tf.timings}
+- Service areas: ${tf.areas}
+- What we never promise: ${tf.neverPromise}
+- Contact number: ${tf.contact}`;
+      }
+
+      // Estimate deal value in rupees for pipeline stats
+      function estimateLeadRupees(lead) {
+        const txt = ((lead.offer || '') + ' ' + (lead.price_line || '') + ' ' + (lead.message || '')).toLowerCase();
+        const crMatch = txt.match(/(\d+(?:\.\d+)?)\s*crore/);
+        if (crMatch) return Math.round(parseFloat(crMatch[1]) * 10000000);
+        const lakhMatch = txt.match(/(\d+(?:\.\d+)?)\s*lakh/);
+        if (lakhMatch) return Math.round(parseFloat(lakhMatch[1]) * 100000);
+        const rentMatch = txt.match(/\b(1[0-9]{4}|2[0-9]{4}|3[0-9]{4})\b/);
+        if (rentMatch) return parseInt(rentMatch[1], 10) * 12;
+        if (txt.includes('3 bhk')) return 14000000;
+        if (txt.includes('2 bhk')) return 8500000;
+        if (txt.includes('1 bhk')) return 5000000;
+        return 5000000;
+      }
+
+      // Sidebar & Topbar Status Sync
+      function updateLiveStatus(agentName, msg, mode = 'idle') {
+        const dot = document.getElementById('sidebarDot');
+        const nameEl = document.getElementById('sidebarAgentName');
+        const msgEl = document.getElementById('sidebarAgentMsg');
+        dot.className = 'status-dot' + (mode !== 'idle' ? ' ' + mode : '');
+        nameEl.textContent = sanitizeDashes(agentName);
+        msgEl.textContent = sanitizeDashes(msg);
+
+        const doneCount = AGENT_SPECS.filter((s) => state.agents[s.key].state === 'DONE').length;
+        document.getElementById('agentProgressText').textContent = `${doneCount} of 9`;
+        const offset = 44 - (44 * doneCount) / 9;
+        document.getElementById('topRingArc').setAttribute('stroke-dashoffset', offset.toFixed(1));
+      }
+
+      // Multimodal Intake Handlers
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const res = reader.result;
+            const idx = res.indexOf(',');
+            resolve(idx >= 0 ? res.slice(idx + 1) : res);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderMediaPreview(title, subtitle, bodyText, onConfirmLabel, onConfirm) {
+        const container = document.getElementById('mediaPreviewContainer');
+        container.innerHTML = `
+          <div class="media-preview-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s1);">
+              <span class="mono-label gold">${escapeHtml(title)}</span>
+              <button class="btn btn-sm" id="dismissMediaBtn">Dismiss</button>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:var(--s2);">${escapeHtml(subtitle)}</div>
+            <div class="mono-block" style="margin-bottom:var(--s2);">${escapeHtml(bodyText)}</div>
+            <button class="btn btn-gold btn-sm" id="confirmMediaBtn">${escapeHtml(onConfirmLabel)}</button>
+          </div>
+        `;
+        document.getElementById('dismissMediaBtn').onclick = () => { container.innerHTML = ''; };
+        document.getElementById('confirmMediaBtn').onclick = () => {
+          onConfirm();
+          container.innerHTML = '';
+        };
+      }
+
+      async function handleVoiceUpload(file) {
+        if (!file) return;
+        const t0 = performance.now();
+        updateLiveStatus('Voice Intake', `Transcribing ${file.name}...`, 'working');
+        renderMediaPreview('Voice Note Processing', `Reading ${file.name} with Gemini...`, 'Transcribing audio in original spoken language...', 'Please wait', () => {});
+        try {
+          const b64 = await fileToBase64(file);
+          const mimeType = file.type || 'audio/mp3';
+          const transcript = await callGeminiMultimodalText(
+            'Transcribe this customer sales voice note word-for-word in the exact language spoken (English, Hinglish, Marathi, or Hindi). Do not translate or summarize. Never use em dashes or en dashes.',
+            [
+              { text: 'Transcribe this audio accurately in the language spoken.' },
+              { inlineData: { mimeType, data: b64 } }
+            ]
+          );
+          const took = Math.round(performance.now() - t0);
+          addLedgerRow({
+            agent: 'Multimodal Intake',
+            action: 'Transcribed voice note',
+            inputSummary: file.name,
+            outputSummary: transcript.slice(0, 60),
+            tookMs: took,
+            status: 'DONE',
+            fullOutput: transcript
+          });
+          updateLiveStatus('IDLE', 'Voice note transcribed', 'done');
+          playClickSound();
+          renderMediaPreview(
+            'Voice Note Transcript Ready',
+            `File: ${file.name}. Review the transcript before adding it to Intake.`,
+            transcript,
+            'Add as WhatsApp lead to Intake',
+            () => {
+              const box = document.getElementById('intakeTextarea');
+              const line = `WhatsApp voice note, Unknown, Unknown: ${transcript}`;
+              box.value = box.value.trim() ? `${box.value.trim()}\n${line}` : line;
+              showToast('Transcript added to Intake box');
+            }
+          );
+        } catch (err) {
+          const took = Math.round(performance.now() - t0);
+          addLedgerRow({
+            agent: 'Multimodal Intake',
+            action: 'Voice note upload',
+            inputSummary: file.name,
+            outputSummary: 'Audio reading unavailable here',
+            tookMs: took,
+            status: 'FAILED',
+            fullOutput: err.message
+          });
+          updateLiveStatus('IDLE', 'Audio reading unavailable', 'failed');
+          document.getElementById('mediaPreviewContainer').innerHTML = `
+            <div class="media-preview-card" style="border-color:var(--red);">
+              <div class="mono-label" style="color:var(--red);margin-bottom:4px;">Audio Upload Notice</div>
+              <p class="card-text">Gemini could not read this audio file in the current browser session. Everything else on the desk continues to work normally.</p>
+            </div>
+          `;
+        }
+      }
+
+      async function handleScreenshotUpload(file) {
+        if (!file) return;
+        const t0 = performance.now();
+        updateLiveStatus('Screenshot Intake', `Reading ${file.name}...`, 'working');
+        renderMediaPreview('Screenshot Processing', `Scanning ${file.name} with Gemini...`, 'Extracting visible chat messages and sender labels...', 'Please wait', () => {});
+        try {
+          const b64 = await fileToBase64(file);
+          const mimeType = file.type || 'image/png';
+          const extracted = await callGeminiMultimodalText(
+            'Read every message visible in this screenshot and label who sent each one (Customer or Business). Extract only what is actually visible. Never guess a name or phone number. Never use em dashes or en dashes.',
+            [
+              { text: 'List every visible message and speaker in this screenshot.' },
+              { inlineData: { mimeType, data: b64 } }
+            ]
+          );
+          const took = Math.round(performance.now() - t0);
+          addLedgerRow({
+            agent: 'Multimodal Intake',
+            action: 'Read screenshot messages',
+            inputSummary: file.name,
+            outputSummary: extracted.slice(0, 60),
+            tookMs: took,
+            status: 'DONE',
+            fullOutput: extracted
+          });
+          updateLiveStatus('IDLE', 'Screenshot messages extracted', 'done');
+          playClickSound();
+          renderMediaPreview(
+            'Screenshot Messages Extracted',
+            `File: ${file.name}. Review visible messages before adding to Intake.`,
+            extracted,
+            'Add customer messages as Instagram lead',
+            () => {
+              const box = document.getElementById('intakeTextarea');
+              const cleanMsg = extracted.replace(/\n+/g, ' ');
+              const line = `Instagram DM, Unknown, Unknown: ${cleanMsg}`;
+              box.value = box.value.trim() ? `${box.value.trim()}\n${line}` : line;
+              showToast('Instagram lead added to Intake box');
+            }
+          );
+        } catch (err) {
+          const took = Math.round(performance.now() - t0);
+          addLedgerRow({
+            agent: 'Multimodal Intake',
+            action: 'Screenshot upload',
+            inputSummary: file.name,
+            outputSummary: 'Image reading unavailable here',
+            tookMs: took,
+            status: 'FAILED',
+            fullOutput: err.message
+          });
+          updateLiveStatus('IDLE', 'Image reading unavailable', 'failed');
+          document.getElementById('mediaPreviewContainer').innerHTML = `
+            <div class="media-preview-card" style="border-color:var(--red);">
+              <div class="mono-label" style="color:var(--red);margin-bottom:4px;">Screenshot Upload Notice</div>
+              <p class="card-text">Gemini could not read this screenshot in the current browser session. Everything else on the desk continues to work normally.</p>
+            </div>
+          `;
+        }
+      }
+
+      function parseCSVLine(line) {
+        const result = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (ch === ',' && !inQuotes) {
+            result.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        result.push(cur.trim());
+        return result;
+      }
+
+      function handleCSVUpload(file) {
+        if (!file) return;
+        const t0 = performance.now();
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const raw = reader.result || '';
+            const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+            if (lines.length < 2) throw new Error('CSV needs a header row and at least one lead row');
+            const headers = parseCSVLine(lines[0]).map((h) => h.toLowerCase());
+            const nameIdx = headers.indexOf('name');
+            const phoneIdx = headers.indexOf('phone');
+            const chIdx = headers.indexOf('channel');
+            const msgIdx = headers.indexOf('message');
+            if (msgIdx === -1) throw new Error('CSV must include a message column');
+
+            const formatted = [];
+            for (let i = 1; i < lines.length; i++) {
+              const cols = parseCSVLine(lines[i]);
+              const name = nameIdx >= 0 && cols[nameIdx] ? cols[nameIdx] : 'Unknown';
+              const phone = phoneIdx >= 0 && cols[phoneIdx] ? cols[phoneIdx] : 'Unknown';
+              const ch = chIdx >= 0 && cols[chIdx] ? cols[chIdx] : 'Unknown';
+              const msg = cols[msgIdx] || '';
+              if (msg) formatted.push(`${ch}, ${name}, ${phone}: ${msg}`);
+            }
+
+            const box = document.getElementById('intakeTextarea');
+            box.value = box.value.trim() ? `${box.value.trim()}\n${formatted.join('\n')}` : formatted.join('\n');
+            const took = Math.round(performance.now() - t0);
+            addLedgerRow({
+              agent: 'CSV Parser',
+              action: 'Parsed browser CSV',
+              inputSummary: file.name,
+              outputSummary: `${formatted.length} rows added to intake`,
+              tookMs: took,
+              status: 'DONE',
+              fullOutput: formatted.join('\n')
+            });
+            playClickSound();
+            showToast(`Loaded ${formatted.length} leads from CSV`);
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // Individual Agent Execution Functions
+      async function executeAgentByIndex(idx) {
+        const spec = AGENT_SPECS[idx];
+        const ag = state.agents[spec.key];
+        ag.state = 'WORKING';
+        ag.liveMsg = spec.liveMsg;
+        state.failedAgentIndex = null;
+        updateLiveStatus(`Agent ${spec.num}: ${spec.name}`, spec.liveMsg, 'working');
+        renderPipeline();
+
+        const t0 = performance.now();
+        try {
+          if (spec.key === 'intake') {
+            const rawText = document.getElementById('intakeTextarea').value.trim();
+            if (!rawText) throw new Error('Intake box is empty. Paste messages or load sample leads first.');
+            const channelHint = state.selectedChannel;
+            const userPrompt = `Default channel hint (if not explicit in message): ${channelHint}\nToday's date: ${todayISO()}\n\nRAW ENQUIRIES:\n${rawText}`;
+            ag.inputSummary = `${rawText.split('\n').filter(Boolean).length} raw lines (${channelHint})`;
+
+            const schema = {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  name: { type: 'STRING' },
+                  phone: { type: 'STRING' },
+                  channel: { type: 'STRING' },
+                  message: { type: 'STRING' },
+                  language: { type: 'STRING' },
+                  received: { type: 'STRING' }
+                },
+                required: ['name', 'phone', 'channel', 'message', 'language', 'received']
+              }
+            };
+
+            const rows = await callGeminiJSON(spec.instructions, userPrompt, schema);
+            state.leads = rows.map((r, i) => ({
+              id: 'lead_' + (i + 1) + '_' + Date.now().toString(36).slice(-3),
+              name: r.name || 'Unknown',
+              phone: r.phone || 'Unknown',
+              channel: r.channel || (channelHint !== 'Mixed' ? channelHint : 'Unknown'),
+              message: r.message || '',
+              language: r.language || 'English',
+              received: r.received || todayISO(),
+              score: null,
+              temperature: 'warm',
+              evidence: null,
+              budget_signal: null,
+              timeline: null,
+              reason: null,
+              objection: null,
+              objection_evidence: null,
+              counter_angle: null,
+              conflict: false,
+              conflict_rule: '',
+              offer: null,
+              price_line: null,
+              why_this: null,
+              alternatives: [],
+              reply: null,
+              reply_language: null,
+              channel_style: null,
+              ask: null,
+              checker_verdict: null,
+              checker_claims: [],
+              checker_problems: [],
+              original_draft_before_fix: null,
+              user_edited_reply: false,
+              touches: []
+            }));
+
+            const took = Math.round(performance.now() - t0);
+            ag.state = 'DONE';
+            ag.durationMs = took;
+            ag.outputSummary = `${state.leads.length} clean leads`;
+            ag.liveMsg = ag.outputSummary;
+            ag.outputRaw = JSON.stringify(state.leads.map((l) => ({ name: l.name, phone: l.phone, channel: l.channel, language: l.language, message: l.message })), null, 2);
+
+            addLedgerRow({
+              agent: `01 ${spec.name}`,
+              action: 'Extracted clean leads',
+              inputSummary: ag.inputSummary,
+              outputSummary: ag.outputSummary,
+              tookMs: took,
+              status: 'DONE',
+              fullOutput: ag.outputRaw
+            });
+          } else if (spec.key === 'qualifier') {
+            if (!state.leads.length) throw new Error('No leads from Intake to score');
+            const compactLeads = state.leads.map((l) => ({ id: l.id, name: l.name, channel: l.channel, message: l.message }));
+            ag.inputSummary = `${compactLeads.length} leads + Truth File`;
+            const userPrompt = `${getTruthFilePromptBlock()}\n\nLEADS TO SCORE:\n${JSON.stringify(compactLeads, null, 2)}`;
+
+            const schema = {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  lead_id: { type: 'STRING' },
+                  score: { type: 'INTEGER' },
+                  temperature: { type: 'STRING' },
+                  evidence: { type: 'STRING' },
+                  budget_signal: { type: 'STRING' },
+                  timeline: { type: 'STRING' },
+                  reason: { type: 'STRING' }
+                },
+                required: ['lead_id', 'score', 'temperature', 'evidence', 'budget_signal', 'timeline', 'reason']
+              }
+            };
+
+            const resArr = await callGeminiJSON(spec.instructions, userPrompt, schema);
+            resArr.forEach((item, idx) => {
+              const lead = state.leads.find((l) => l.id === item.lead_id) || state.leads[idx];
+              if (!lead) return;
+              const temp = (item.temperature || 'warm').toLowerCase();
+              lead.score = Math.max(0, Math.min(100, Number(item.score || 0)));
+              lead.temperature = ['hot', 'warm', 'cold'].includes(temp) ? temp : 'warm';
+              lead.evidence = item.evidence || 'nothing stated';
+              lead.budget_signal = item.budget_signal || 'unclear';
+              lead.timeline = item.timeline || 'not stated';
+              lead.reason = item.reason || '';
+            });
+
+            const took = Math.round(performance.now() - t0);
+            const hotCount = state.leads.filter((l) => l.temperature === 'hot').length;
+            ag.state = 'DONE';
+            ag.durationMs = took;
+            ag.outputSummary = `${state.leads.length} scored (${hotCount} hot)`;
+            ag.liveMsg = ag.outputSummary;
+            ag.outputRaw = JSON.stringify(resArr, null, 2);
+
+            addLedgerRow({
+              agent: `02 ${spec.name}`,
+              action: 'Scored leads with evidence',
+              inputSummary: ag.inputSummary,
+              outputSummary: ag.outputSummary,
+              tookMs: took,
+              status: 'DONE',
+              fullOutput: ag.outputRaw
+            });
+          } else if (spec.key === 'objection') {
+            if (!state.leads.length) throw new Error('No scored leads available');
+            const compact = state.leads.map((l) => ({ id: l.id, name: l.name, temperature: l.temperature, message: l.message }));
+            ag.inputSummary = `${compact.length} leads + Never Promise rules`;
+            const userPrompt = `${getTruthFilePromptBlock()}\n\nLEADS:\n${JSON.stringify(compact, null, 2)}`;
+
+            const schema = {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  lead_id: { type: 'STRING' },
+                  objection: { type: 'STRING' },
+                  objection_evidence: { type: 'STRING' },
+                  counter_angle: { type: 'STRING' },
+                  conflict: { type: 'BOOLEAN' },
+                  conflict_rule: { type: 'STRING' }
+                },
+                required: ['lead_id', 'objection', 'objection_evidence', 'counter_angle', 'conflict', 'conflict_rule']
+              }
+            };
+
+            const resArr = await callGeminiJSON(spec.instructions, userPrompt, schema);
+            resArr.forEach((item, idx) => {
+              const lead = state.leads.find((l) => l.id === item.lead_id) || state.leads[idx];
+              if (!lead) return;
+              lead.objection = (item.objection || 'none').toLowerCase();
+              lead.objection_evidence = item.objection_evidence || 'none';
+              lead.counter_angle = item.counter_angle || '';
+              lead.conflict = Boolean(item.conflict);
+              lead.conflict_rule = item.conflict_rule || '';
+            });
+
+            const took = Math.round(performance.now() - t0);
+            const conflicts = state.leads.filter((l) => l.conflict).length;
+            ag.state = 'DONE';
+            ag.durationMs = took;
+            ag.outputSummary = `${state.leads.length} blockers, ${conflicts} rule flags`;
+            ag.liveMsg = ag.outputSummary;
+            ag.outputRaw = JSON.stringify(resArr, null, 2);
+
+            addLedgerRow({
+              agent: `03 ${spec.name}`,
+              action: 'Spotted blockers and rule conflicts',
+              inputSummary: ag.inputSummary,
+              outputSummary: ag.outputSummary,
+              tookMs: took,
+              status: 'DONE',
+              fullOutput: ag.outputRaw
+            });
+          } else if (spec.key === 'offer') {
+            if (!state.leads.length) throw new Error('No leads available for offer matching');
+            const compact = state.leads.map((l) => ({
+              id: l.id,
+              name: l.name,
+              score: l.score,
+              objection: l.objection,
+              message: l.message
+            }));
+            ag.inputSummary = `${compact.length} leads + Price list`;
+            const userPrompt = `${getTruthFilePromptBlock()}\n\nLEADS:\n${JSON.stringify(compact, null, 2)}`;
+
+            const schema = {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  lead_id: { type: 'STRING' },
+                  offer: { type: 'STRING' },
+                  price_line: { type: 'STRING' },
+                  why_this: { type: 'STRING' },
+                  alternatives: { type: 'ARRAY', items: { type: 'STRING' } }
+                },
+                required: ['lead_id', 'offer', 'price_line', 'why_this', 'alternatives']
+              }
+            };
+
+            const resArr = await callGeminiJSON(spec.instructions, userPrompt, schema);
+            resArr.forEach((item, idx) => {
+              const lead = state.leads.find((l) => l.id === item.lead_id) || state.leads[idx];
+              if (!lead) return;
+              lead.offer = item.offer || 'nothing in the price list fits';
+              lead.price_line = item.price_line || '';
+              lead.why_this = item.why_this || '';
+              lead.alternatives = Array.isArray(item.alternatives) ? item.alternatives.slice(0, 2) : [];
+            });
+
+            const took = Math.round(performance.now() - t0);
+            ag.state = 'DONE';
+            ag.durationMs = took;
+            ag.outputSummary = `${state.leads.length} offers matched`;
+            ag.liveMsg = ag.outputSummary;
+            ag.outputRaw = JSON.stringify(resArr, null, 2);
+
+            addLedgerRow({
+              agent: `04 ${spec.name}`,
+              action: 'Matched offers to rate card',
+              inputSummary: ag.inputSummary,
+              outputSummary: ag.outputSummary,
+              tookMs: took,
+              status: 'DONE',
+              fullOutput: ag.outputRaw
+            });
+          } else if (spec.key === 'reply') {
+            if (!state.leads.length) throw new Error('No matched offers available for Reply Writer');
+            const compact = state.leads.map((l) => ({
+              id: l.id,
+              name: l.name,
+              channel: l.channel,
+              language: l.language,
+              score: l.score,
+              message: l.message,
+              objection: l.objection,
+              counter_angle: l.counter_angle,
+              conflict: l.conflict,
+              conflict_rule: l.conflict_rule,
+              offer: l.offer,
+              price_line: l.price_line
+            }));
+            ag.inputSummary = `${compact.length} leads + matched offers`;
+            const userPrompt = `${getTruthFilePromptBlock()}\n\nLEADS:\n${JSON.stringify(compact, null, 2)}`;
+
+            const schema = {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  lead_id: { type: 'STRING' },
+                  reply: { type: 'STRING' },
+                  language: { type: 'STRING' },
+                  channel_style: { type: 'STRING' },
+                  ask: { type: 'STRING' }
+                },
+                required: ['lead_id', 'reply', 'language', 'channel_style', 'ask']
+              }
+            };
+
+            const resArr = await callGeminiJSON(spec.instructions, userPrompt, schema);
+            resArr.forEach((item, idx) => {
+              const lead = state.leads.find((l) => l.id === item.lead_id) || state.leads[idx];
+              if (!lead) return;
+              lead.reply = item.reply || '';
+              lead.reply_language = item.language || lead.language;
+              lead.channel_style = item.channel_style || lead.channel;
+              lead.ask = item.ask || '';
+              lead.user_edited_reply = false;
+              lead.checker_verdict = null;
+              lead.original_draft_before_fix = null;
+            });
+
+            const took = Math.round(performance.now() - t0);
+            ag.state = 'DONE';
+            ag.durationMs = took;
+            ag.outputSummary = `${state.leads.length} drafts written`;
+            ag.liveMsg = ag.outputSummary;
+            ag.outputRaw = JSON.stringify(resArr, null, 2);
+
+            addLedgerRow({
+              agent: `05 ${spec.name}`,
+              action: 'Wrote tailored draft replies',
+              inputSummary: ag.inputSummary,
+              outputSummary: ag.outputSummary,
+              tookMs: took,
+              status: 'DONE',
+              fullOutput: ag.outputRaw
+            });
+          } else if (spec.key === 'checker') {
+            const drafts = state.leads.filter((l) => l.reply).map((l) => ({
+              lead_id: l.id,
+              draft_reply: l.reply
+            }));
+            if (!drafts.length) throw new Error('No draft replies to verify');
+            ag.inputSummary = `Truth File + ${drafts.length} draft replies only`;
+            const userPrompt = `${getTruthFilePromptBlock()}\n\nDRAFT REPLIES TO AUDIT:\n${JSON.stringify(drafts, null, 2)}`;
+
+            const schema = {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  lead_id: { type: 'STRING' },
+                  verdict: { type: 'STRING' },
+                  claims: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        claim: { type: 'STRING' },
+                        source: { type: 'STRING' }
+                      },
+                      required: ['claim', 'source']
+                    }
+                  },
+                  problems: { type: 'ARRAY', items: { type: 'STRING' } },
+                  fixed_reply: { type: 'STRING' }
+                },
+                required: ['lead_id', 'verdict', 'claims', 'problems', 'fixed_reply']
+              }
+            };
+
+            const resArr = await callGeminiJSON(spec.instructions, userPrompt, schema);
+            let passCount = 0;
+            let fixedCount = 0;
+            resArr.forEach((item, idx) => {
+              const lead = state.leads.find((l) => l.id === item.lead_id) || state.leads[idx];
+              if (!lead) return;
+              const verdict = (item.verdict || 'pass').toLowerCase() === 'fail' ? 'fail' : 'pass';
+              lead.checker_verdict = verdict;
+              lead.checker_claims = Array.isArray(item.claims) ? item.claims : [];
+              lead.checker_problems = Array.isArray(item.problems) ? item.problems : [];
+              lead.user_edited_reply = false;
+              if (verdict === 'fail') {
+                fixedCount++;
+                lead.original_draft_before_fix = lead.reply;
+                if (item.fixed_reply) lead.reply = item.fixed_reply;
+              } else {
+                passCount++;
+                lead.original_draft_before_fix = null;
+              }
+            });
+
+            const took = Math.round(performance.now() - t0);
+            ag.state = 'DONE';
+            ag.durationMs = took;
+            ag.outputSummary = `${passCount} verified, ${fixedCount} fixed`;
+            ag.liveMsg = ag.outputSummary;
+            ag.outputRaw = JSON.stringify(resArr, null, 2);
+
+            addLedgerRow({
+              agent: `06 ${spec.name}`,
+              action: 'Fact-checked replies against Truth File',
+              inputSummary: ag.inputSummary,
+              outputSummary: ag.outputSummary,
+              tookMs: took,
+              status: 'DONE',
+              fullOutput: ag.outputRaw
+            });
+          } else if (spec.key === 'followup') {
+            const activeLeads = state.leads.filter((l) => l.temperature === 'hot' || l.temperature === 'warm');
+            if (!activeLeads.length) {
+              const took = Math.round(performance.now() - t0);
+              ag.state = 'DONE';
+              ag.durationMs = took;
+              ag.outputSummary = '0 active leads (all cold)';
+              ag.liveMsg = ag.outputSummary;
+              ag.outputRaw = '[]';
+              addLedgerRow({
+                agent: `07 ${spec.name}`,
+                action: 'Skipped cold leads by design',
+                inputSummary: '0 hot/warm leads',
+                outputSummary: ag.outputSummary,
+                tookMs: took,
+                status: 'DONE',
+                fullOutput: '[]'
+              });
+            } else {
+              const compact = activeLeads.map((l) => ({
+                id: l.id,
+                name: l.name,
+                temperature: l.temperature,
+                language: l.language,
+                score: l.score,
+                objection: l.objection,
+                sent_reply: l.reply
+              }));
+              ag.inputSummary = `${compact.length} hot/warm leads`;
+              const userPrompt = `${getTruthFilePromptBlock()}\n\nACTIVE LEADS:\n${JSON.stringify(compact, null, 2)}`;
+
+              const schema = {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    lead_id: { type: 'STRING' },
+                    touches: {
+                      type: 'ARRAY',
+                      items: {
+                        type: 'OBJECT',
+                        properties: {
+                          day_offset: { type: 'INTEGER' },
+                          channel: { type: 'STRING' },
+                          purpose: { type: 'STRING' },
+                          message: { type: 'STRING' }
+                        },
+                        required: ['day_offset', 'channel', 'purpose', 'message']
+                      }
+                    }
+                  },
+                  required: ['lead_id', 'touches']
+                }
+              };
+
+              const resArr = await callGeminiJSON(spec.instructions, userPrompt, schema);
+              resArr.forEach((item, idx) => {
+                const lead = state.leads.find((l) => l.id === item.lead_id) || activeLeads[idx];
+                if (!lead) return;
+                const defaultOffsets = lead.temperature === 'hot' ? [1, 3, 7, 15] : [2, 5, 12, 30];
+                lead.touches = (item.touches || []).slice(0, 4).map((t, ti) => {
+                  const offset = Number(t.day_offset) || defaultOffsets[ti] || (ti + 1) * 2;
+                  return {
+                    day_offset: offset,
+                    due_date: addDaysISO(offset),
+                    channel: t.channel || 'WhatsApp',
+                    purpose: t.purpose || 'Follow up',
+                    message: t.message || ''
+                  };
+                });
+              });
+
+              const took = Math.round(performance.now() - t0);
+              ag.state = 'DONE';
+              ag.durationMs = took;
+              ag.outputSummary = `${activeLeads.length} dated plans`;
+              ag.liveMsg = ag.outputSummary;
+              ag.outputRaw = JSON.stringify(resArr, null, 2);
+
+              addLedgerRow({
+                agent: `07 ${spec.name}`,
+                action: 'Built 4-touch follow-up sequences',
+                inputSummary: ag.inputSummary,
+                outputSummary: ag.outputSummary,
+                tookMs: took,
+                status: 'DONE',
+                fullOutput: ag.outputRaw
+              });
+            }
+          } else if (spec.key === 'briefing') {
+            if (!state.leads.length) throw new Error('No leads available for Briefing');
+            const compact = state.leads.map((l) => ({
+              name: l.name,
+              temperature: l.temperature,
+              score: l.score,
+              message: l.message,
+              offer: l.offer,
+              price_line: l.price_line,
+              objection: l.objection,
+              conflict: l.conflict
+            }));
+            ag.inputSummary = `${compact.length} total leads`;
+            const userPrompt = `${getTruthFilePromptBlock()}\n\nALL DESK LEADS:\n${JSON.stringify(compact, null, 2)}`;
+
+            const schema = {
+              type: 'OBJECT',
+              properties: {
+                headline: { type: 'STRING' },
+                call_order: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      name: { type: 'STRING' },
+                      why_now: { type: 'STRING' },
+                      opening_line: { type: 'STRING' }
+                    },
+                    required: ['name', 'why_now', 'opening_line']
+                  }
+                },
+                at_risk: { type: 'STRING' },
+                today_number: { type: 'STRING' },
+                today_label: { type: 'STRING' }
+              },
+              required: ['headline', 'call_order', 'at_risk', 'today_number', 'today_label']
+            };
+
+            const resObj = await callGeminiJSON(spec.instructions, userPrompt, schema);
+            state.briefing = resObj;
+            state.briefingAudioUrl = null;
+
+            const took = Math.round(performance.now() - t0);
+            ag.state = 'DONE';
+            ag.durationMs = took;
+            ag.outputSummary = `Call list (${(resObj.call_order || []).length} priority)`;
+            ag.liveMsg = ag.outputSummary;
+            ag.outputRaw = JSON.stringify(resObj, null, 2);
+
+            addLedgerRow({
+              agent: `08 ${spec.name}`,
+              action: 'Compiled morning call briefing',
+              inputSummary: ag.inputSummary,
+              outputSummary: ag.outputSummary,
+              tookMs: took,
+              status: 'DONE',
+              fullOutput: ag.outputRaw
+            });
+          } else if (spec.key === 'loss') {
+            const targetLeads = state.leads.filter((l) => l.temperature === 'cold' || l.conflict);
+            ag.inputSummary = `${targetLeads.length} cold/conflicted leads`;
+            const userPrompt = `${getTruthFilePromptBlock()}\n\nCOLD OR RULE-FLAGGED LEADS:\n${JSON.stringify(targetLeads.map((l) => ({
+              name: l.name,
+              temperature: l.temperature,
+              message: l.message,
+              objection: l.objection,
+              conflict: l.conflict,
+              conflict_rule: l.conflict_rule
+            })), null, 2)}`;
+
+            const schema = {
+              type: 'OBJECT',
+              properties: {
+                patterns: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      pattern: { type: 'STRING' },
+                      how_many: { type: 'INTEGER' },
+                      fix: { type: 'STRING' }
+                    },
+                    required: ['pattern', 'how_many', 'fix']
+                  }
+                },
+                biggest_gap: { type: 'STRING' },
+                worth_reviving: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      name: { type: 'STRING' },
+                      reason: { type: 'STRING' }
+                    },
+                    required: ['name', 'reason']
+                  }
+                }
+              },
+              required: ['patterns', 'biggest_gap', 'worth_reviving']
+            };
+
+            const resObj = await callGeminiJSON(spec.instructions, userPrompt, schema);
+            state.lossAnalysis = resObj;
+
+            const took = Math.round(performance.now() - t0);
+            ag.state = 'DONE';
+            ag.durationMs = took;
+            ag.outputSummary = `${(resObj.patterns || []).length} loss patterns found`;
+            ag.liveMsg = ag.outputSummary;
+            ag.outputRaw = JSON.stringify(resObj, null, 2);
+
+            addLedgerRow({
+              agent: `09 ${spec.name}`,
+              action: 'Analyzed cold & conflicted leads',
+              inputSummary: ag.inputSummary,
+              outputSummary: ag.outputSummary,
+              tookMs: took,
+              status: 'DONE',
+              fullOutput: ag.outputRaw
+            });
+          }
+
+          playClickSound();
+          renderAll();
+          return true;
+        } catch (err) {
+          const took = Math.round(performance.now() - t0);
+          const shortReason = sanitizeDashes(err.message || 'Agent call failed').slice(0, 64);
+          ag.state = 'FAILED';
+          ag.durationMs = took;
+          ag.liveMsg = shortReason;
+          ag.outputSummary = 'Failed';
+          ag.outputRaw = `ERROR: ${err.message}`;
+          state.failedAgentIndex = idx;
+
+          addLedgerRow({
+            agent: `${spec.num} ${spec.name}`,
+            action: 'Execution failed',
+            inputSummary: ag.inputSummary,
+            outputSummary: shortReason,
+            tookMs: took,
+            status: 'FAILED',
+            fullOutput: err.stack || err.message
+          });
+
+          updateLiveStatus(`Agent ${spec.num} FAILED`, shortReason, 'failed');
+          renderAll();
+          return false;
+        }
+      }
+
+      // Pipeline Runner with Connector Animation & Step Mode
+      async function runPipelineFrom(startIndex = 0) {
+        if (state.isRunning) return;
+        state.isRunning = true;
+        state.pausedAtIndex = null;
+        document.getElementById('stepModeBar').style.display = 'none';
+        document.getElementById('retryAgentBtn').style.display = 'none';
+
+        if (startIndex === 0) {
+          AGENT_SPECS.forEach((s) => {
+            state.agents[s.key] = {
+              state: 'IDLE',
+              liveMsg: 'Waiting to run',
+              outputSummary: '',
+              durationMs: null,
+              inputSummary: 'No input yet',
+              outputRaw: 'No output yet'
+            };
+          });
+          renderPipeline();
+        }
+
+        for (let i = startIndex; i < AGENT_SPECS.length; i++) {
+          const ok = await executeAgentByIndex(i);
+          if (!ok) {
+            state.isRunning = false;
+            document.getElementById('retryAgentBtn').style.display = 'inline-flex';
+            return;
+          }
+
+          if (i < AGENT_SPECS.length - 1) {
+            // Animate connector dot for 600ms
+            const dotEl = document.getElementById(`travelDot-${i}`);
+            if (dotEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              dotEl.classList.remove('active');
+              void dotEl.offsetWidth;
+              dotEl.classList.add('active');
+              await new Promise((r) => setTimeout(r, 600));
+            }
+
+            if (state.stepMode) {
+              state.isRunning = false;
+              state.pausedAtIndex = i + 1;
+              renderStepModeBar();
+              updateLiveStatus('PAUSED (STEP MODE)', `Waiting to run Agent ${AGENT_SPECS[i + 1].num}`, 'idle');
+              return;
+            }
+          }
+        }
+
+        state.isRunning = false;
+        state.pausedAtIndex = null;
+        updateLiveStatus('IDLE', 'All 9 agents finished', 'done');
+        playChimeSound();
+        showToast('All 9 agents finished');
+        renderAll();
+      }
+
+      function renderStepModeBar() {
+        const bar = document.getElementById('stepModeBar');
+        if (state.pausedAtIndex === null || state.pausedAtIndex >= AGENT_SPECS.length) {
+          bar.style.display = 'none';
+          return;
+        }
+        const prevSpec = AGENT_SPECS[state.pausedAtIndex - 1];
+        const nextSpec = AGENT_SPECS[state.pausedAtIndex];
+        bar.style.display = 'flex';
+        bar.innerHTML = `
+          <div class="card-text">
+            <span class="mono-label gold">STEP PAUSE</span>
+            <div style="margin-top:4px;font-weight:500;">Agent ${prevSpec.num} done. Next up: ${escapeHtml(nextSpec.name)}, ${escapeHtml(nextSpec.job.toLowerCase())}</div>
+          </div>
+          <button class="btn btn-gold" id="stepNextBtn">Run agent ${nextSpec.num}</button>
+        `;
+        document.getElementById('stepNextBtn').onclick = () => {
+          const nextIdx = state.pausedAtIndex;
+          runPipelineFrom(nextIdx);
+        };
+      }
+
+      // Single-Lead Checker Re-run (when user edits a reply)
+      async function recheckSingleLead(leadId) {
+        const lead = state.leads.find((l) => l.id === leadId);
+        if (!lead || !lead.reply) return;
+        const spec = AGENT_SPECS[5];
+        const t0 = performance.now();
+        updateLiveStatus('Agent 06: Checker', `Re-checking edited reply for ${lead.name}`, 'working');
+
+        try {
+          const userPrompt = `${getTruthFilePromptBlock()}\n\nDRAFT REPLIES TO AUDIT:\n${JSON.stringify([{ lead_id: lead.id, draft_reply: lead.reply }], null, 2)}`;
+          const schema = {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                lead_id: { type: 'STRING' },
+                verdict: { type: 'STRING' },
+                claims: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      claim: { type: 'STRING' },
+                      source: { type: 'STRING' }
+                    },
+                    required: ['claim', 'source']
+                  }
+                },
+                problems: { type: 'ARRAY', items: { type: 'STRING' } },
+                fixed_reply: { type: 'STRING' }
+              },
+              required: ['lead_id', 'verdict', 'claims', 'problems', 'fixed_reply']
+            }
+          };
+
+          const resArr = await callGeminiJSON(spec.instructions, userPrompt, schema);
+          const item = resArr[0];
+          if (item) {
+            const verdict = (item.verdict || 'pass').toLowerCase() === 'fail' ? 'fail' : 'pass';
+            lead.checker_verdict = verdict;
+            lead.checker_claims = item.claims || [];
+            lead.checker_problems = item.problems || [];
+            lead.user_edited_reply = false;
+            if (verdict === 'fail' && item.fixed_reply) {
+              lead.original_draft_before_fix = lead.reply;
+              lead.reply = item.fixed_reply;
+            } else {
+              lead.original_draft_before_fix = null;
+            }
+          }
+          const took = Math.round(performance.now() - t0);
+          addLedgerRow({
+            agent: '06 Checker',
+            action: `Re-verified edited reply (${lead.name})`,
+            inputSummary: `Edited reply for ${lead.name}`,
+            outputSummary: `Verdict: ${lead.checker_verdict.toUpperCase()}`,
+            tookMs: took,
+            status: 'DONE',
+            fullOutput: JSON.stringify(item, null, 2)
+          });
+          updateLiveStatus('IDLE', `Re-check finished for ${lead.name}`, 'done');
+          playClickSound();
+          renderAll();
+          if (state.selectedLeadId === leadId) renderDrawerBody();
+        } catch (err) {
+          updateLiveStatus('IDLE', 'Re-check failed', 'failed');
+          showToast('Checker re-run failed: ' + err.message);
+        }
+      }
+
+      // Render Functions
+      function renderAll() {
+        document.getElementById('topbarBizName').textContent = state.truthFile.businessName;
+        renderDeskStats();
+        renderMorningBriefing();
+        renderDeskFollowups();
+        renderBoard();
+        renderPipeline();
+        renderLedger();
+        renderInsights();
+        renderConnections();
+        renderUpgrades();
+        if (state.selectedLeadId) renderDrawerBody();
+      }
+
+      function renderDeskStats() {
+        const total = state.leads.length;
+        const hot = state.leads.filter((l) => l.temperature === 'hot').length;
+        const replies = state.leads.filter((l) => Boolean(l.reply)).length;
+        const val = state.leads.reduce((acc, l) => acc + estimateLeadRupees(l), 0);
+
+        animateNumber(document.getElementById('statTotal'), total);
+        animateNumber(document.getElementById('statHot'), hot);
+        animateNumber(document.getElementById('statReplies'), replies);
+        animateNumber(document.getElementById('statValue'), val, 'Rs ');
+
+        document.getElementById('barTotal').style.width = total ? '100%' : '0%';
+        document.getElementById('barHot').style.width = total ? `${Math.round((hot / total) * 100)}%` : '0%';
+        document.getElementById('barReplies').style.width = total ? `${Math.round((replies / total) * 100)}%` : '0%';
+        document.getElementById('barValue').style.width = val ? '85%' : '0%';
+      }
+
+      function renderMorningBriefing() {
+        const sec = document.getElementById('morningBriefingSection');
+        const b = state.briefing;
+        if (!b) {
+          sec.style.display = 'none';
+          return;
+        }
+        sec.style.display = 'block';
+        const callItems = (b.call_order || []).map((c, idx) => `
+          <div class="call-order-item">
+            <div class="order-num">${idx + 1}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:600;font-size:14px;">${escapeHtml(c.name)}</div>
+              <div class="card-text" style="font-size:12px;color:var(--text-muted);margin:2px 0;">${escapeHtml(c.why_now)}</div>
+              <div class="card-text" style="font-size:12px;color:var(--gold);">"${escapeHtml(c.opening_line)}"</div>
+            </div>
+          </div>
+        `).join('');
+
+        sec.innerHTML = `
+          <div class="card-static" style="border-color:rgba(255,181,71,0.45);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;">
+              <div>
+                <div class="mono-label gold">Tomorrow Morning</div>
+                <h2 style="font-size:19px;margin-top:4px;">${escapeHtml(b.headline)}</h2>
+              </div>
+              <div id="briefingAudioControls" class="upload-row">
+                <button class="btn btn-gold btn-sm" id="playBriefingBtn">Play the briefing</button>
+              </div>
+            </div>
+
+            <div id="briefingAudioPlayerWrap" style="margin-top:var(--s2);">
+              ${state.briefingAudioUrl ? `
+                <div style="display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;">
+                  <audio controls src="${state.briefingAudioUrl}" style="height:34px;max-width:100%;"></audio>
+                  <a class="btn btn-sm" href="${state.briefingAudioUrl}" download="morning-briefing.wav">Download WAV</a>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="briefing-grid">
+              <div>
+                <div class="mono-label" style="margin-bottom:var(--s2);">Priority Call Order</div>
+                ${callItems || '<p style="color:var(--text-muted);font-size:13px;">No priority calls queued.</p>'}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:var(--s3);">
+                <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;padding:var(--s3);">
+                  <div class="mono-label gold">${escapeHtml(b.today_label || 'Today Focus')}</div>
+                  <div class="num" style="font-size:28px;font-weight:700;margin-top:4px;">${escapeHtml(b.today_number || '0')}</div>
+                </div>
+                <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;padding:var(--s3);">
+                  <div class="mono-label" style="color:var(--red);">At Risk</div>
+                  <p class="card-text" style="font-size:13px;margin-top:4px;color:var(--text-muted);">${escapeHtml(b.at_risk || 'None flagged')}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const playBtn = document.getElementById('playBriefingBtn');
+        if (playBtn) {
+          playBtn.onclick = async () => {
+            playBtn.disabled = true;
+            playBtn.textContent = 'Generating voice...';
+            try {
+              const callSummary = (b.call_order || []).map((c, i) => `Number ${i + 1}, ${c.name}. ${c.why_now}`).join('. ');
+              const script = `${b.headline}. ${b.today_label}: ${b.today_number}. Priority calls: ${callSummary}. At risk: ${b.at_risk}.`;
+              const wavUrl = await generateBriefingTTS(script);
+              state.briefingAudioUrl = wavUrl;
+              renderMorningBriefing();
+              const audioEl = document.querySelector('#briefingAudioPlayerWrap audio');
+              if (audioEl) audioEl.play().catch(() => {});
+            } catch (err) {
+              document.getElementById('briefingAudioControls').innerHTML = '';
+              document.getElementById('briefingAudioPlayerWrap').innerHTML = `
+                <p style="font-size:12px;color:var(--text-muted);">Audio briefing needs Google AI Studio. The text briefing works as it is.</p>
+              `;
+            }
+          };
+        }
+      }
+
+      function renderDeskFollowups() {
+        const sec = document.getElementById('deskFollowupsSection');
+        const list = document.getElementById('deskFollowupsList');
+        const today = todayISO();
+        const tomorrow = addDaysISO(1);
+
+        const due = [];
+        state.leads.forEach((l) => {
+          (l.touches || []).forEach((t) => {
+            if (t.due_date === today || t.due_date === tomorrow) {
+              due.push({ lead: l, touch: t });
+            }
+          });
+        });
+
+        due.sort((a, b) => a.touch.due_date.localeCompare(b.touch.due_date));
+
+        if (!due.length) {
+          sec.style.display = 'none';
+          return;
+        }
+
+        sec.style.display = 'block';
+        list.innerHTML = due.map(({ lead, touch }) => `
+          <div class="card" style="cursor:pointer;" data-open-lead="${lead.id}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--s1);margin-bottom:4px;">
+              <span class="mono-label gold">${touch.due_date === today ? 'TODAY' : 'TOMORROW'} (${escapeHtml(touch.channel)})</span>
+              <span class="chip">${escapeHtml(lead.name)}</span>
+            </div>
+            <div style="font-weight:600;font-size:13px;margin-bottom:4px;">${escapeHtml(touch.purpose)}</div>
+            <p class="card-text" style="font-size:12px;color:var(--text-muted);">${escapeHtml(touch.message)}</p>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-open-lead]').forEach((card) => {
+          card.onclick = () => openLeadDrawer(card.dataset.openLead, 'followup');
+        });
+      }
+
+      function getChannelIconSVG(ch) {
+        const c = (ch || '').toLowerCase();
+        if (c.includes('whatsapp')) {
+          return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3FD98B" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+        }
+        if (c.includes('instagram')) {
+          return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFB547" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/></svg>';
+        }
+        if (c.includes('portal') || c.includes('email')) {
+          return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>';
+        }
+        return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93A3C4" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+      }
+
+      function renderScoreRingSVG(score, temp) {
+        const val = score !== null && score !== undefined ? score : 0;
+        const color = temp === 'hot' ? '#FF5F57' : temp === 'cold' ? '#58A6FF' : '#FFB547';
+        const r = 13;
+        const c = 2 * Math.PI * r;
+        const off = c - (c * val) / 100;
+        return `
+          <svg width="34" height="34" viewBox="0 0 34 34" style="flex-shrink:0;">
+            <circle cx="17" cy="17" r="${r}" fill="none" stroke="#2A3A5E" stroke-width="3"/>
+            <circle cx="17" cy="17" r="${r}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 17 17)"/>
+            <text x="17" y="20" text-anchor="middle" fill="#E8EEF9" font-family="Space Grotesk" font-size="10" font-weight="700">${score !== null ? val : '--'}</text>
+          </svg>
+        `;
+      }
+
+      function renderBoard() {
+        const q = state.searchQuery.toLowerCase();
+        const filtered = state.leads.filter((l) => {
+          if (!q) return true;
+          return (
+            (l.name || '').toLowerCase().includes(q) ||
+            (l.message || '').toLowerCase().includes(q) ||
+            (l.objection || '').toLowerCase().includes(q) ||
+            (l.offer || '').toLowerCase().includes(q)
+          );
+        });
+
+        ['hot', 'warm', 'cold'].forEach((temp) => {
+          const items = filtered.filter((l) => l.temperature === temp);
+          document.getElementById(`count-${temp}`).textContent = items.length;
+          const stack = document.getElementById(`stack-${temp}`);
+          stack.innerHTML = items.map((l, idx) => {
+            const chips = [];
+            if (l.objection && l.objection !== 'none') {
+              chips.push(`<span class="chip">${escapeHtml(l.objection)}</span>`);
+            }
+            if (l.offer && l.offer !== 'nothing in the price list fits') {
+              chips.push(`<span class="chip gold">${escapeHtml(l.offer)}</span>`);
+            }
+            if (l.conflict) {
+              chips.push(`<span class="chip red">Against your rules</span>`);
+            }
+            if (l.checker_verdict === 'pass' && !l.user_edited_reply) {
+              chips.push(`<span class="chip green">VERIFIED</span>`);
+            } else if (l.checker_verdict === 'fail' && !l.user_edited_reply) {
+              chips.push(`<span class="chip red">FIXED</span>`);
+            }
+
+            return `
+              <article class="lead-card" draggable="true" data-id="${l.id}" style="animation-delay:${idx * 40}ms">
+                <div class="lead-top">
+                  <div class="lead-name-row">
+                    ${getChannelIconSVG(l.channel)}
+                    <span class="lead-name">${escapeHtml(l.name)}</span>
+                  </div>
+                  ${renderScoreRingSVG(l.score, l.temperature)}
+                </div>
+                <p class="lead-snippet">${escapeHtml(l.message)}</p>
+                <div class="chip-row">${chips.join('')}</div>
+              </article>
+            `;
+          }).join('');
+
+          stack.querySelectorAll('.lead-card').forEach((card) => {
+            card.onclick = () => openLeadDrawer(card.dataset.id);
+            card.addEventListener('dragstart', (e) => {
+              e.dataTransfer.setData('text/plain', card.dataset.id);
+            });
+          });
+        });
+      }
+
+      // Setup Drag & Drop on Board Columns
+      function initBoardDragDrop() {
+        document.querySelectorAll('.board-col').forEach((col) => {
+          col.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            col.classList.add('drag-over');
+          });
+          col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
+          col.addEventListener('drop', (e) => {
+            e.preventDefault();
+            col.classList.remove('drag-over');
+            const id = e.dataTransfer.getData('text/plain');
+            const lead = state.leads.find((l) => l.id === id);
+            if (lead && lead.temperature !== col.dataset.temp) {
+              lead.temperature = col.dataset.temp;
+              playClickSound();
+              renderAll();
+              showToast(`Moved ${lead.name} to ${col.dataset.temp.toUpperCase()}`);
+            }
+          });
+        });
+      }
+
+      // Pipeline Relay Render
+      function renderPipeline() {
+        const track = document.getElementById('relayTrack');
+        track.innerHTML = AGENT_SPECS.map((spec, idx) => {
+          const ag = state.agents[spec.key];
+          const stClass = ag.state.toLowerCase();
+          const dotClass = ag.state === 'WORKING' ? 'working' : ag.state === 'DONE' ? 'done' : ag.state === 'FAILED' ? 'failed' : '';
+          const statusLabel = ag.state === 'DONE' ? 'DONE ✓' : ag.state;
+
+          return `
+            <div class="relay-node-wrap">
+              ${idx < AGENT_SPECS.length - 1 ? `
+                <div class="relay-connector">
+                  <div class="relay-travel-dot" id="travelDot-${idx}"></div>
+                </div>
+              ` : ''}
+              <div class="relay-node ${stClass}" data-agent-key="${spec.key}">
+                <div>
+                  <div class="node-head">
+                    <span class="mono-label">${spec.num}</span>
+                    <span class="status-dot ${dotClass}" title="${statusLabel}"></span>
+                  </div>
+                  <div class="node-title">${escapeHtml(spec.name)}</div>
+                  <div class="node-job">${escapeHtml(spec.job)}</div>
+                </div>
+                <div class="node-live">${escapeHtml(ag.liveMsg)}</div>
+              </div>
+              ${spec.handoff ? `
+                <div class="handoff-label ${ag.state === 'DONE' ? 'ready' : ''}">${escapeHtml(ag.state === 'DONE' && ag.outputSummary ? ag.outputSummary : spec.handoff)}</div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        track.querySelectorAll('.relay-node').forEach((node) => {
+          node.onclick = () => openAgentInspector(node.dataset.agentKey);
+        });
+      }
+
+      function renderLedger() {
+        const tbody = document.getElementById('ledgerBody');
+        if (!state.ledger.length) {
+          tbody.innerHTML = `<tr><td colspan="7" style="color:var(--text-muted);text-align:center;padding:var(--s4);">No agent actions recorded yet. Run the agents to populate the ledger.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = state.ledger.map((row) => {
+          const badgeColor = row.status === 'DONE' ? 'var(--green)' : row.status === 'FAILED' ? 'var(--red)' : 'var(--gold)';
+          return `
+            <tr class="ledger-row" data-ledger-id="${row.id}">
+              <td class="mono-label">${escapeHtml(row.time)}</td>
+              <td style="font-weight:600;">${escapeHtml(row.agent)}</td>
+              <td>${escapeHtml(row.action)}</td>
+              <td style="color:var(--text-muted);">${escapeHtml(row.inText)}</td>
+              <td>${escapeHtml(row.outText)}</td>
+              <td class="mono-label">${escapeHtml(row.took)}</td>
+              <td class="mono-label" style="color:${badgeColor};">${escapeHtml(row.status)}</td>
+            </tr>
+            ${row.expanded ? `
+              <tr>
+                <td colspan="7" style="background:var(--bg-panel);">
+                  <div class="ledger-detail-panel">${escapeHtml(row.fullOutput)}</div>
+                </td>
+              </tr>
+            ` : ''}
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.ledger-row').forEach((tr) => {
+          tr.onclick = () => {
+            const target = state.ledger.find((r) => r.id === tr.dataset.ledgerId);
+            if (target) {
+              target.expanded = !target.expanded;
+              renderLedger();
+            }
+          };
+        });
+      }
+
+      // Agent Inspector Modal
+      function openAgentInspector(key) {
+        const spec = AGENT_SPECS.find((s) => s.key === key);
+        const ag = state.agents[key];
+        if (!spec || !ag) return;
+        const durStr = ag.durationMs !== null ? ` (${ag.durationMs} ms)` : '';
+        document.getElementById('inspAgentNum').textContent = `AGENT ${spec.num} - ${ag.state}${durStr}`;
+        document.getElementById('inspAgentName').textContent = spec.name;
+        document.getElementById('inspAgentJob').textContent = spec.job;
+        document.getElementById('inspInstructions').textContent = spec.instructions;
+        document.getElementById('inspInput').textContent = ag.inputSummary;
+        document.getElementById('inspOutput').textContent = ag.outputRaw;
+        document.getElementById('inspectorScrim').classList.add('open');
+      }
+
+      function closeAgentInspector() {
+        document.getElementById('inspectorScrim').classList.remove('open');
+      }
+
+      // Lead Detail Drawer
+      function openLeadDrawer(leadId, defaultTab = null) {
+        state.selectedLeadId = leadId;
+        if (defaultTab) state.activeDrawerTab = defaultTab;
+        document.getElementById('drawerScrim').classList.add('open');
+        document.getElementById('leadDrawer').classList.add('open');
+        renderDrawerBody();
+      }
+
+      function closeLeadDrawer() {
+        state.selectedLeadId = null;
+        document.getElementById('drawerScrim').classList.remove('open');
+        document.getElementById('leadDrawer').classList.remove('open');
+      }
+
+      function renderDrawerBody() {
+        const lead = state.leads.find((l) => l.id === state.selectedLeadId);
+        if (!lead) return;
+        document.getElementById('drawerMeta').textContent = `${lead.channel} | ${lead.phone} | ${lead.language}`;
+        document.getElementById('drawerTitle').textContent = lead.name;
+
+        document.querySelectorAll('#drawerTabs .drawer-tab').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === state.activeDrawerTab);
+        });
+
+        const body = document.getElementById('drawerBody');
+        const tab = state.activeDrawerTab;
+
+        if (tab === 'message') {
+          body.innerHTML = `
+            <div class="card-static" style="margin-bottom:var(--s3);">
+              <div class="mono-label" style="margin-bottom:var(--s1);">Received ${escapeHtml(lead.received)}</div>
+              <p class="card-text" style="font-size:14px;">${escapeHtml(lead.message)}</p>
+            </div>
+            ${lead.offer ? `
+              <div class="card-static">
+                <div class="mono-label gold" style="margin-bottom:var(--s1);">Matched Offer</div>
+                <div style="font-weight:600;margin-bottom:4px;">${escapeHtml(lead.offer)}</div>
+                <div class="mono-label" style="color:var(--green);margin-bottom:var(--s1);">${escapeHtml(lead.price_line)}</div>
+                <p class="card-text" style="font-size:13px;color:var(--text-muted);">${escapeHtml(lead.why_this)}</p>
+                ${lead.alternatives && lead.alternatives.length ? `
+                  <div style="margin-top:var(--s2);">
+                    <div class="mono-label" style="margin-bottom:4px;">Alternatives</div>
+                    <div class="chip-row">${lead.alternatives.map((a) => `<span class="chip">${escapeHtml(a)}</span>`).join('')}</div>
+                  </div>
+                ` : ''}
+              </div>
+            ` : '<p style="color:var(--text-muted);font-size:13px;">Waiting for the Offer Matcher to pick a rate card item.</p>'}
+          `;
+        } else if (tab === 'score') {
+          if (lead.score === null) {
+            body.innerHTML = `<p style="color:var(--text-muted);">Waiting for the Qualifier and Objection Spotter.</p>`;
+            return;
+          }
+          body.innerHTML = `
+            <div class="card-static" style="margin-bottom:var(--s3);">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s2);">
+                <span class="mono-label gold">Qualification Score</span>
+                <span class="num" style="font-size:24px;font-weight:700;">${lead.score} / 100</span>
+              </div>
+              <div class="mono-label" style="margin-bottom:4px;">Direct Message Evidence</div>
+              <div class="mono-block" style="margin-bottom:var(--s2);">"${escapeHtml(lead.evidence)}"</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-bottom:var(--s2);">
+                <div>
+                  <div class="mono-label">Budget Signal</div>
+                  <div style="font-weight:600;text-transform:uppercase;">${escapeHtml(lead.budget_signal)}</div>
+                </div>
+                <div>
+                  <div class="mono-label">Timeline</div>
+                  <div style="font-weight:600;">${escapeHtml(lead.timeline)}</div>
+                </div>
+              </div>
+              <div class="mono-label">Reason</div>
+              <p class="card-text" style="font-size:13px;margin-top:4px;">${escapeHtml(lead.reason)}</p>
+            </div>
+
+            ${lead.objection ? `
+              <div class="card-static">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s1);">
+                  <span class="mono-label gold">Primary Blocker</span>
+                  <span class="chip">${escapeHtml(lead.objection)}</span>
+                </div>
+                ${lead.conflict ? `
+                  <div style="background:rgba(255,95,87,0.14);border:1px solid var(--red);border-radius:10px;padding:var(--s2);margin:var(--s2) 0;">
+                    <div class="mono-label" style="color:var(--red);">Against your rules</div>
+                    <p class="card-text" style="font-size:12px;margin-top:4px;">Hits rule: ${escapeHtml(lead.conflict_rule)}</p>
+                  </div>
+                ` : ''}
+                <div class="mono-label" style="margin-top:var(--s2);">Counter Angle</div>
+                <p class="card-text" style="font-size:13px;margin-top:4px;">${escapeHtml(lead.counter_angle)}</p>
+              </div>
+            ` : '<p style="color:var(--text-muted);font-size:13px;">Waiting for the Objection Spotter.</p>'}
+          `;
+        } else if (tab === 'reply') {
+          if (!lead.reply) {
+            body.innerHTML = `<p style="color:var(--text-muted);">Waiting for the Reply Writer.</p>`;
+            return;
+          }
+
+          const cleanPhone = (lead.phone || '').replace(/\D/g, '');
+          const waHref = `https://wa.me/${cleanPhone || '910000000000'}?text=${encodeURIComponent(lead.reply)}`;
+          const mailSubject = `${state.truthFile.businessName}: ${lead.offer || 'Property Enquiry'}`;
+          const mailHref = `mailto:?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(lead.reply)}`;
+
+          const claimsRows = (lead.checker_claims || []).map((c) => {
+            const missing = (c.source || '').toUpperCase().includes('NOT IN TRUTH FILE');
+            return `
+              <tr style="${missing ? 'background:rgba(255,95,87,0.14);color:var(--red);' : ''}">
+                <td class="card-text" style="font-size:12px;">${escapeHtml(c.claim)}</td>
+                <td class="card-text" style="font-size:12px;">${escapeHtml(c.source)}</td>
+              </tr>
+            `;
+          }).join('');
+
+          body.innerHTML = `
+            <div class="card-static" style="margin-bottom:var(--s3);">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--s1);margin-bottom:var(--s2);">
+                <span class="mono-label gold">Ready Reply (${escapeHtml(lead.reply_language || lead.language)})</span>
+                ${lead.user_edited_reply
+                  ? '<span class="chip">Edited (Unverified)</span>'
+                  : lead.checker_verdict === 'pass'
+                    ? '<span class="chip green">VERIFIED</span>'
+                    : lead.checker_verdict === 'fail'
+                      ? '<span class="chip red">FIXED</span>'
+                      : '<span class="chip">Draft</span>'}
+              </div>
+
+              ${lead.original_draft_before_fix && !lead.user_edited_reply ? `
+                <div style="margin-bottom:var(--s2);padding:var(--s2);background:rgba(255,95,87,0.1);border:1px solid rgba(255,95,87,0.35);border-radius:10px;">
+                  <div class="mono-label" style="color:var(--red);margin-bottom:4px;">Original Unsupported Draft</div>
+                  <p class="card-text" style="font-size:12px;text-decoration:line-through;color:var(--text-muted);">${escapeHtml(lead.original_draft_before_fix)}</p>
+                </div>
+              ` : ''}
+
+              <div id="replyDisplayWrap">
+                <p class="card-text" id="replyTextView" style="font-size:14px;white-space:pre-wrap;background:var(--bg-panel);padding:var(--s3);border-radius:12px;border:1px solid var(--border);">${escapeHtml(lead.reply)}</p>
+              </div>
+
+              <div class="upload-row" style="margin-top:var(--s3);">
+                <a class="btn btn-gold btn-sm" href="${waHref}" target="_blank" rel="noopener">Send on WhatsApp</a>
+                <a class="btn btn-sm" href="${mailHref}">Send email</a>
+                <button class="btn btn-sm" id="copyReplyBtn">Copy reply</button>
+                <button class="btn btn-sm" id="editReplyBtn">Edit</button>
+              </div>
+              ${lead.user_edited_reply ? `
+                <div style="margin-top:var(--s2);">
+                  <button class="btn btn-sm" id="recheckReplyBtn" style="border-color:var(--gold);color:var(--gold);">Run Checker on edited reply</button>
+                </div>
+              ` : ''}
+            </div>
+
+            ${lead.checker_claims && lead.checker_claims.length ? `
+              <div class="card-static">
+                <div class="mono-label gold" style="margin-bottom:var(--s2);">Checker Fact-Audit Table</div>
+                <div class="table-wrap">
+                  <table style="min-width:100%;">
+                    <thead>
+                      <tr>
+                        <th>Claim in Reply</th>
+                        <th>Truth File Source</th>
+                      </tr>
+                    </thead>
+                    <tbody>${claimsRows}</tbody>
+                  </table>
+                </div>
+              </div>
+            ` : '<p style="color:var(--text-muted);font-size:13px;">Waiting for the Checker to audit claims.</p>'}
+          `;
+
+          document.getElementById('copyReplyBtn').onclick = () => {
+            copyTextToClipboard(lead.reply);
+            showToast('Reply copied to clipboard');
+          };
+
+          document.getElementById('editReplyBtn').onclick = () => {
+            const wrap = document.getElementById('replyDisplayWrap');
+            wrap.innerHTML = `
+              <textarea id="editReplyArea" style="min-height:110px;">${escapeHtml(lead.reply)}</textarea>
+              <div style="margin-top:var(--s1);display:flex;gap:var(--s1);">
+                <button class="btn btn-gold btn-sm" id="saveEditedReplyBtn">Save edit</button>
+                <button class="btn btn-sm" id="cancelEditReplyBtn">Cancel</button>
+              </div>
+            `;
+            document.getElementById('saveEditedReplyBtn').onclick = () => {
+              lead.reply = sanitizeDashes(document.getElementById('editReplyArea').value.trim());
+              lead.user_edited_reply = true;
+              lead.checker_verdict = null;
+              renderAll();
+              renderDrawerBody();
+              showToast('Reply updated. VERIFIED pill cleared until Checker runs.');
+            };
+            document.getElementById('cancelEditReplyBtn').onclick = () => renderDrawerBody();
+          };
+
+          const recheckBtn = document.getElementById('recheckReplyBtn');
+          if (recheckBtn) {
+            recheckBtn.onclick = () => recheckSingleLead(lead.id);
+          }
+        } else if (tab === 'followup') {
+          if (lead.temperature === 'cold') {
+            body.innerHTML = `
+              <div class="card-static">
+                <div class="mono-label">Cold Lead Policy</div>
+                <p class="card-text" style="margin-top:var(--s1);color:var(--text-muted);">Cold lead, no 4-touch sequence scheduled by design.</p>
+              </div>
+            `;
+            return;
+          }
+          if (!lead.touches || !lead.touches.length) {
+            body.innerHTML = `<p style="color:var(--text-muted);">Waiting for the Follow Up Planner.</p>`;
+            return;
+          }
+
+          body.innerHTML = `
+            <div class="timeline">
+              ${lead.touches.map((t, idx) => {
+                const dateCompact = (t.due_date || todayISO()).replace(/-/g, '');
+                const calUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${t.purpose} (${lead.name})`)}&details=${encodeURIComponent(t.message)}&dates=${dateCompact}T100000/${dateCompact}T103000`;
+                return `
+                  <div class="timeline-item card-static">
+                    <span class="timeline-dot"></span>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--s1);margin-bottom:4px;">
+                      <span class="mono-label gold">Touch ${idx + 1} | Day +${t.day_offset} (${formatDisplayDate(t.due_date)})</span>
+                      <span class="chip">${escapeHtml(t.channel)}</span>
+                    </div>
+                    <div style="font-weight:600;font-size:13px;margin-bottom:4px;">${escapeHtml(t.purpose)}</div>
+                    <p class="card-text" style="font-size:13px;color:var(--text-muted);margin-bottom:var(--s2);">${escapeHtml(t.message)}</p>
+                    <div class="upload-row">
+                      <button class="btn btn-sm" data-copy-touch="${idx}">Copy</button>
+                      <a class="btn btn-sm" href="${calUrl}" target="_blank" rel="noopener">Add to Calendar</a>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+
+          body.querySelectorAll('[data-copy-touch]').forEach((btn) => {
+            btn.onclick = () => {
+              const t = lead.touches[Number(btn.dataset.copyTouch)];
+              if (t) {
+                copyTextToClipboard(t.message);
+                showToast('Follow-up message copied');
+              }
+            };
+          });
+        } else if (tab === 'callprep') {
+          if (lead.score === null) {
+            body.innerHTML = `<p style="color:var(--text-muted);">Waiting for the Qualifier and Offer Matcher to build the 30-second Call Prep card.</p>`;
+            return;
+          }
+          const briefingEntry = (state.briefing?.call_order || []).find(
+            (c) => (c.name || '').toLowerCase() === (lead.name || '').toLowerCase()
+          );
+          const openingLine = briefingEntry
+            ? briefingEntry.opening_line
+            : `Hi ${lead.name}, calling from ${state.truthFile.businessName} regarding your ${lead.offer || 'property'} enquiry.`;
+          const oneQuestion = lead.budget_signal === 'yes'
+            ? 'Which day and time slot works best for a site visit?'
+            : 'What approximate budget range and possession timeline are you targeting?';
+          const nextStep = lead.ask || 'Confirm a site visit slot or callback time.';
+
+          const prepSummaryText = `CALL PREP: ${lead.name} (${lead.phone})
+Asked: ${lead.message}
+Score: ${lead.score}/100 (${lead.temperature.toUpperCase()}) | Evidence: "${lead.evidence}"
+Objection: ${lead.objection || 'none'} | Counter: ${lead.counter_angle || 'None'}
+Opening line: "${openingLine}"
+Offer: ${lead.offer || 'N/A'} (${lead.price_line || 'N/A'})
+One question to ask: ${oneQuestion}
+Next step to book: ${nextStep}`;
+
+          body.innerHTML = `
+            <div class="card-static" style="border-color:var(--gold);">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s3);">
+                <span class="mono-label gold">30-Second Call Prep Card</span>
+                <button class="btn btn-gold btn-sm" id="copyCallPrepBtn">Copy call prep</button>
+              </div>
+
+              <div style="margin-bottom:var(--s2);">
+                <div class="mono-label">Who & What They Asked</div>
+                <div style="font-weight:600;margin-top:2px;">${escapeHtml(lead.name)} (${escapeHtml(lead.phone)})</div>
+                <p class="card-text" style="font-size:13px;color:var(--text-muted);">${escapeHtml(lead.message)}</p>
+              </div>
+
+              <div style="margin-bottom:var(--s2);">
+                <div class="mono-label">Score & Evidence</div>
+                <div style="font-weight:600;margin-top:2px;">${lead.score} / 100 (${lead.temperature.toUpperCase()})</div>
+                <p class="card-text" style="font-size:12px;color:var(--text-muted);">"${escapeHtml(lead.evidence)}"</p>
+              </div>
+
+              <div style="margin-bottom:var(--s2);">
+                <div class="mono-label">Blocker & Counter Angle</div>
+                <div style="font-weight:600;margin-top:2px;text-transform:capitalize;">${escapeHtml(lead.objection || 'none')}</div>
+                <p class="card-text" style="font-size:12px;color:var(--text-muted);">${escapeHtml(lead.counter_angle || 'No blocker identified')}</p>
+              </div>
+
+              <div style="margin-bottom:var(--s2);background:var(--bg-panel);padding:var(--s2);border-radius:10px;border:1px solid var(--border);">
+                <div class="mono-label gold">Exact Opening Line</div>
+                <p class="card-text" style="font-size:13px;margin-top:4px;">"${escapeHtml(openingLine)}"</p>
+              </div>
+
+              <div style="margin-bottom:var(--s2);">
+                <div class="mono-label">Offer & Price</div>
+                <div style="font-weight:600;margin-top:2px;">${escapeHtml(lead.offer || 'Pending')}</div>
+                <div class="mono-label" style="color:var(--green);">${escapeHtml(lead.price_line || '')}</div>
+              </div>
+
+              <div style="margin-bottom:var(--s2);">
+                <div class="mono-label">One Question To Ask</div>
+                <p class="card-text" style="font-size:13px;margin-top:2px;">${escapeHtml(oneQuestion)}</p>
+              </div>
+
+              <div>
+                <div class="mono-label">Next Step To Book</div>
+                <p class="card-text" style="font-size:13px;margin-top:2px;color:var(--gold);">${escapeHtml(nextStep)}</p>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('copyCallPrepBtn').onclick = () => {
+            copyTextToClipboard(prepSummaryText);
+            showToast('Call prep card copied');
+          };
+        } else if (tab === 'journey') {
+          const steps = [];
+          if (state.agents.intake.state === 'DONE') {
+            steps.push({
+              num: '01',
+              name: 'Intake',
+              html: `${escapeHtml(lead.name)} via ${escapeHtml(lead.channel)} in ${escapeHtml(lead.language)}`
+            });
+          }
+          if (state.agents.qualifier.state === 'DONE' && lead.score !== null) {
+            steps.push({
+              num: '02',
+              name: 'Qualifier',
+              html: `Score ${lead.score}/100 (${lead.temperature.toUpperCase()}) with quote "${escapeHtml(lead.evidence)}"`
+            });
+          }
+          if (state.agents.objection.state === 'DONE' && lead.objection) {
+            steps.push({
+              num: '03',
+              name: 'Objection Spotter',
+              html: `Blocker: ${escapeHtml(lead.objection)}. ${escapeHtml(lead.counter_angle)} ${lead.conflict ? '<span class="chip red" style="margin-left:4px;">Against your rules</span>' : ''}`
+            });
+          }
+          if (state.agents.offer.state === 'DONE' && lead.offer) {
+            steps.push({
+              num: '04',
+              name: 'Offer Matcher',
+              html: `${escapeHtml(lead.offer)} (${escapeHtml(lead.price_line)})`
+            });
+          }
+          if (state.agents.reply.state === 'DONE' && lead.reply) {
+            steps.push({
+              num: '05',
+              name: 'Reply Writer',
+              html: `${escapeHtml(lead.reply.slice(0, 110))}${lead.reply.length > 110 ? '...' : ''}`
+            });
+          }
+          if (state.agents.checker.state === 'DONE' && lead.checker_verdict) {
+            const isPass = lead.checker_verdict === 'pass';
+            steps.push({
+              num: '06',
+              name: 'Checker',
+              html: `<span style="color:${isPass ? 'var(--green)' : 'var(--red)'};font-weight:700;">${isPass ? 'PASS' : 'FAIL'}</span> (${(lead.checker_claims || []).length} claims checked)`
+            });
+          }
+          if (state.agents.followup.state === 'DONE') {
+            if (lead.temperature === 'cold') {
+              steps.push({
+                num: '07',
+                name: 'Follow Up Planner',
+                html: 'Cold lead, no sequence by design'
+              });
+            } else if (lead.touches && lead.touches.length) {
+              const days = lead.touches.map((t) => `Day ${t.day_offset}`).join(', ');
+              steps.push({
+                num: '07',
+                name: 'Follow Up Planner',
+                html: `${lead.touches.length} touches scheduled (${days})`
+              });
+            }
+          }
+          if (state.agents.briefing.state === 'DONE' && state.briefing) {
+            const match = (state.briefing.call_order || []).find((c) => (c.name || '').toLowerCase() === (lead.name || '').toLowerCase());
+            steps.push({
+              num: '08',
+              name: 'Briefing',
+              html: match ? `Opening line: "${escapeHtml(match.opening_line)}"` : 'Included in overall desk summary'
+            });
+          }
+          if (state.agents.loss.state === 'DONE' && state.lossAnalysis) {
+            const counted = lead.temperature === 'cold' || lead.conflict;
+            steps.push({
+              num: '09',
+              name: 'Loss Analyst',
+              html: counted ? 'Counted in cold and rule-conflict loss pattern analysis' : 'Active pipeline lead, excluded from loss pool'
+            });
+          }
+
+          body.innerHTML = `
+            <div class="timeline">
+              ${steps.map((s) => `
+                <div class="timeline-item">
+                  <span class="timeline-dot"></span>
+                  <div class="mono-label gold">AGENT ${s.num} - ${escapeHtml(s.name)}</div>
+                  <div class="card-text" style="font-size:13px;margin-top:2px;">${s.html}</div>
+                </div>
+              `).join('')}
+            </div>
+            <p class="mono-label" style="margin-top:var(--s3);">Remaining steps appear here automatically as their agents run.</p>
+          `;
+        }
+      }
+
+      // Insights Page, Charts & Gamification Badges
+      function renderInsights() {
+        const total = state.leads.length;
+        const repliesReady = state.leads.filter((l) => Boolean(l.reply)).length;
+        const withEvidence = state.leads.filter((l) => l.evidence && l.evidence !== 'nothing stated').length;
+        const followupsPlanned = state.leads.filter((l) => l.temperature === 'cold' || (l.touches && l.touches.length > 0)).length;
+
+        const deskScore = total === 0 ? 0 : Math.round(((repliesReady + withEvidence + followupsPlanned) / (total * 3)) * 100);
+        document.getElementById('deskGaugeNum').textContent = deskScore;
+        const arcOffset = 251.3 - (251.3 * deskScore) / 100;
+        document.getElementById('deskGaugeArc').setAttribute('stroke-dashoffset', arcOffset.toFixed(1));
+        const angle = -90 + (180 * deskScore) / 100;
+        document.getElementById('deskGaugeNeedle').setAttribute('transform', `rotate(${angle.toFixed(1)} 100 100)`);
+
+        const val = state.leads.reduce((acc, l) => acc + estimateLeadRupees(l), 0);
+        const scoredLeads = state.leads.filter((l) => l.score !== null);
+        const avgScore = scoredLeads.length
+          ? Math.round(scoredLeads.reduce((a, l) => a + l.score, 0) / scoredLeads.length)
+          : 0;
+        const noReply = total - repliesReady;
+
+        animateNumber(document.getElementById('insValue'), val, 'Rs ');
+        animateNumber(document.getElementById('insAvgScore'), avgScore);
+        animateNumber(document.getElementById('insNoReply'), noReply);
+
+        // 4 Hand-Drawn SVG Charts
+        const hotCount = state.leads.filter((l) => l.temperature === 'hot').length;
+        const warmCount = state.leads.filter((l) => l.temperature === 'warm').length;
+        const coldCount = state.leads.filter((l) => l.temperature === 'cold').length;
+        const sumTemp = Math.max(1, hotCount + warmCount + coldCount);
+
+        const r = 46;
+        const circ = 2 * Math.PI * r;
+        const hotLen = (hotCount / sumTemp) * circ;
+        const warmLen = (warmCount / sumTemp) * circ;
+        const coldLen = (coldCount / sumTemp) * circ;
+
+        // Channel distribution
+        const channelMap = {};
+        state.leads.forEach((l) => {
+          const k = l.channel || 'Unknown';
+          channelMap[k] = (channelMap[k] || 0) + 1;
+        });
+        const channelEntries = Object.entries(channelMap).sort((a, b) => b[1] - a[1]);
+        const maxCh = Math.max(1, ...channelEntries.map((e) => e[1]));
+
+        // Objections ranked
+        const objMap = {};
+        state.leads.forEach((l) => {
+          if (l.objection && l.objection !== 'none') {
+            objMap[l.objection] = (objMap[l.objection] || 0) + 1;
+          }
+        });
+        const objEntries = Object.entries(objMap).sort((a, b) => b[1] - a[1]);
+        const maxObj = Math.max(1, ...objEntries.map((e) => e[1]));
+
+        // 7-day trend
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const iso = addDaysISO(-i);
+          const count = state.leads.filter((l) => l.received === iso).length + (i === 0 && total > 0 && state.leads.every((l) => !l.received) ? total : 0);
+          days.push({ label: iso.slice(5), count });
+        }
+        const maxDay = Math.max(1, ...days.map((d) => d.count));
+        const areaPoints = days.map((d, i) => {
+          const x = 24 + (i * 252) / 6;
+          const y = 110 - (d.count / maxDay) * 80;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        const areaPoly = `24,110 ${areaPoints} 276,110`;
+
+        document.getElementById('chartsContainer').innerHTML = `
+          <div class="card-static">
+            <div class="mono-label" style="margin-bottom:var(--s2);">Temperature Mix</div>
+            <div style="display:flex;align-items:center;justify-content:space-around;gap:var(--s3);flex-wrap:wrap;">
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="${r}" fill="none" stroke="#2A3A5E" stroke-width="16"/>
+                ${total > 0 ? `
+                  <circle class="svg-draw" cx="70" cy="70" r="${r}" fill="none" stroke="#FF5F57" stroke-width="16" stroke-dasharray="${hotLen.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 70 70)"><title>Hot: ${hotCount}</title></circle>
+                  <circle class="svg-draw" cx="70" cy="70" r="${r}" fill="none" stroke="#FFB547" stroke-width="16" stroke-dasharray="${warmLen.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-hotLen).toFixed(1)}" transform="rotate(-90 70 70)"><title>Warm: ${warmCount}</title></circle>
+                  <circle class="svg-draw" cx="70" cy="70" r="${r}" fill="none" stroke="#58A6FF" stroke-width="16" stroke-dasharray="${coldLen.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-(hotLen + warmLen)).toFixed(1)}" transform="rotate(-90 70 70)"><title>Cold: ${coldCount}</title></circle>
+                ` : ''}
+                <text x="70" y="75" text-anchor="middle" fill="#E8EEF9" font-family="Space Grotesk" font-size="20" font-weight="700">${total}</text>
+              </svg>
+              <div style="display:flex;flex-direction:column;gap:var(--s1);font-size:12px;">
+                <div><span style="color:var(--hot);">●</span> Hot: ${hotCount}</div>
+                <div><span style="color:var(--warm);">●</span> Warm: ${warmCount}</div>
+                <div><span style="color:var(--cold);">●</span> Cold: ${coldCount}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-static">
+            <div class="mono-label" style="margin-bottom:var(--s2);">Leads by Channel</div>
+            <svg width="100%" height="140" viewBox="0 0 300 140">
+              ${channelEntries.length ? channelEntries.slice(0, 4).map(([ch, cnt], i) => {
+                const y = 12 + i * 32;
+                const w = Math.max(8, (cnt / maxCh) * 160);
+                return `
+                  <g>
+                    <title>${escapeHtml(ch)}: ${cnt}</title>
+                    <text x="0" y="${y + 13}" fill="#93A3C4" font-family="Inter" font-size="11">${escapeHtml(ch)}</text>
+                    <rect class="svg-draw" x="105" y="${y}" width="${w.toFixed(1)}" height="18" rx="6" fill="#FFB547"/>
+                    <text x="${(112 + w).toFixed(1)}" y="${y + 13}" fill="#E8EEF9" font-family="JetBrains Mono" font-size="11">${cnt}</text>
+                  </g>
+                `;
+              }).join('') : '<text x="150" y="74" text-anchor="middle" fill="#93A3C4" font-size="12">No channel data yet</text>'}
+            </svg>
+          </div>
+
+          <div class="card-static">
+            <div class="mono-label" style="margin-bottom:var(--s2);">Top Objections Ranked</div>
+            <svg width="100%" height="140" viewBox="0 0 300 140">
+              ${objEntries.length ? objEntries.slice(0, 4).map(([obj, cnt], i) => {
+                const y = 12 + i * 32;
+                const w = Math.max(8, (cnt / maxObj) * 160);
+                return `
+                  <g>
+                    <title>${escapeHtml(obj)}: ${cnt}</title>
+                    <text x="0" y="${y + 13}" fill="#93A3C4" font-family="Inter" font-size="11">${escapeHtml(obj)}</text>
+                    <rect class="svg-draw" x="105" y="${y}" width="${w.toFixed(1)}" height="18" rx="6" fill="#FF5F57"/>
+                    <text x="${(112 + w).toFixed(1)}" y="${y + 13}" fill="#E8EEF9" font-family="JetBrains Mono" font-size="11">${cnt}</text>
+                  </g>
+                `;
+              }).join('') : '<text x="150" y="74" text-anchor="middle" fill="#93A3C4" font-size="12">Run Objection Spotter to rank blockers</text>'}
+            </svg>
+          </div>
+
+          <div class="card-static">
+            <div class="mono-label" style="margin-bottom:var(--s2);">Leads Over Last 7 Days</div>
+            <svg width="100%" height="140" viewBox="0 0 300 140">
+              <polygon points="${areaPoly}" fill="rgba(255,181,71,0.16)"/>
+              <polyline class="svg-draw" points="${areaPoints}" fill="none" stroke="#FFB547" stroke-width="2.5" stroke-linecap="round"/>
+              ${days.map((d, i) => {
+                const x = 24 + (i * 252) / 6;
+                const y = 110 - (d.count / maxDay) * 80;
+                return `
+                  <g>
+                    <title>${d.label}: ${d.count} leads</title>
+                    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#FFB547"/>
+                    <text x="${x.toFixed(1)}" y="130" text-anchor="middle" fill="#93A3C4" font-family="JetBrains Mono" font-size="9">${d.label}</text>
+                  </g>
+                `;
+              }).join('')}
+            </svg>
+          </div>
+        `;
+
+        // Loss Analyst Section
+        const lossSec = document.getElementById('lossAnalystSection');
+        if (state.lossAnalysis) {
+          lossSec.style.display = 'block';
+          const patternsHtml = (state.lossAnalysis.patterns || []).map((p) => `
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);padding:var(--s2);background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;margin-bottom:var(--s2);flex-wrap:wrap;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:600;font-size:13px;">${escapeHtml(p.pattern)} <span class="chip" style="margin-left:4px;">${p.how_many} leads</span></div>
+                <div class="card-text" style="font-size:12px;color:var(--gold);margin-top:4px;">Fix: ${escapeHtml(p.fix)}</div>
+              </div>
+            </div>
+          `).join('');
+
+          const reviveHtml = (state.lossAnalysis.worth_reviving || []).map((w) => `
+            <span class="chip gold" title="${escapeHtml(w.reason)}">${escapeHtml(w.name)}: ${escapeHtml(w.reason)}</span>
+          `).join('');
+
+          lossSec.innerHTML = `
+            <div class="card-static" style="border-color:rgba(255,95,87,0.4);">
+              <div class="mono-label" style="color:var(--red);margin-bottom:var(--s1);">Agent 09 Loss Analyst</div>
+              <h2 style="font-size:18px;margin-bottom:var(--s3);">Why you are losing</h2>
+              ${patternsHtml || '<p style="color:var(--text-muted);font-size:13px;">No cold or rule-conflicted patterns detected.</p>'}
+              <div style="margin-top:var(--s2);padding:var(--s2);background:var(--bg-panel);border-radius:12px;border:1px solid var(--border);">
+                <div class="mono-label gold">Biggest Truth File Gap</div>
+                <p class="card-text" style="font-size:13px;margin-top:4px;">${escapeHtml(state.lossAnalysis.biggest_gap || 'None identified')}</p>
+              </div>
+              ${reviveHtml ? `
+                <div style="margin-top:var(--s2);">
+                  <div class="mono-label" style="margin-bottom:var(--s1);">Worth Reviving</div>
+                  <div class="chip-row">${reviveHtml}</div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        } else {
+          lossSec.style.display = 'none';
+        }
+
+        // Gamification Badges
+        const hotLeads = state.leads.filter((l) => l.temperature === 'hot');
+        const badgeDefs = [
+          {
+            id: 'inbox_zero',
+            name: 'Inbox Zero',
+            tip: 'Earned when every lead on the desk has a drafted reply.',
+            earned: total > 0 && repliesReady === total
+          },
+          {
+            id: 'fact_checked',
+            name: 'Fact Checked',
+            tip: 'Earned when every reply has passed the Checker without unverified edits.',
+            earned: total > 0 && state.leads.every((l) => l.checker_verdict === 'pass' && !l.user_edited_reply)
+          },
+          {
+            id: 'fast_desk',
+            name: 'Fast Desk',
+            tip: 'Earned when the Desk Score rises above 80.',
+            earned: deskScore > 80
+          },
+          {
+            id: 'full_house',
+            name: 'Full House',
+            tip: 'Earned when all 9 AI agents have completed a run.',
+            earned: AGENT_SPECS.every((s) => state.agents[s.key].state === 'DONE')
+          },
+          {
+            id: 'follow_through',
+            name: 'Follow Through',
+            tip: 'Earned when every hot lead has a 4-touch dated follow up plan.',
+            earned: hotLeads.length > 0 && hotLeads.every((l) => l.touches && l.touches.length === 4)
+          }
+        ];
+
+        const badgesRow = document.getElementById('badgesRow');
+        badgesRow.innerHTML = badgeDefs.map((b) => {
+          const justUnlocked = b.earned && !state.earnedBadges[b.id];
+          if (b.earned) state.earnedBadges[b.id] = true;
+          if (justUnlocked) playChimeSound();
+          return `
+            <div class="badge-pill ${b.earned ? 'earned' : ''} ${justUnlocked ? 'pulse' : ''}" title="${escapeHtml(b.tip)}">
+              <span>${b.earned ? '★' : '☆'}</span>
+              <span>${escapeHtml(b.name)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Connections Page
+      function renderConnections() {
+        const readyCount = state.leads.filter((l) => Boolean(l.reply)).length;
+        const countLine = `${readyCount} replies ready to send`;
+
+        const readyTools = [
+          {
+            name: 'WhatsApp',
+            desc: 'Opens WhatsApp with the reply already typed. Nothing to set up.',
+            liveSub: countLine,
+            btnId: 'testWaBtn'
+          },
+          {
+            name: 'Email',
+            desc: 'Opens your mail app with the subject and body filled in.',
+            liveSub: countLine,
+            btnId: 'testMailBtn'
+          },
+          {
+            name: 'Google Calendar',
+            desc: 'Adds a follow up reminder to your calendar.',
+            liveSub: 'Ready for 10 AM slots',
+            btnId: 'testCalBtn'
+          },
+          {
+            name: 'CSV Export',
+            desc: 'Downloads your leads for any CRM or Google Sheets.',
+            liveSub: `${state.leads.length} leads on desk`,
+            btnId: 'testCsvBtn'
+          },
+          {
+            name: 'Gemini',
+            desc: 'Connected through Canvas. No API key needed.',
+            liveSub: `${GEMINI_MODEL} active`,
+            btnId: 'testGeminiBtn'
+          }
+        ];
+
+        document.getElementById('readyConnectionsGrid').innerHTML = readyTools.map((t) => `
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s1);">
+              <div style="display:flex;align-items:center;gap:var(--s1);">
+                <span class="status-dot done"></span>
+                <h3 style="font-size:16px;">${escapeHtml(t.name)}</h3>
+              </div>
+              <button class="btn btn-sm" id="${t.btnId}">Test</button>
+            </div>
+            <p class="card-text" style="font-size:13px;color:var(--text-muted);margin-bottom:var(--s1);">${escapeHtml(t.desc)}</p>
+            <div class="mono-label" style="color:var(--green);">${escapeHtml(t.liveSub)}</div>
+          </div>
+        `).join('');
+
+        document.getElementById('testWaBtn').onclick = () => {
+          const sample = state.leads.find((l) => l.reply) || { phone: '919800000001', reply: 'Hi, sharing details from Shree Properties.' };
+          const clean = (sample.phone || '').replace(/\D/g, '') || '919800000001';
+          window.open(`https://wa.me/${clean}?text=${encodeURIComponent(sample.reply)}`, '_blank', 'noopener');
+        };
+
+        document.getElementById('testMailBtn').onclick = () => {
+          const sample = state.leads.find((l) => l.reply) || { reply: 'Hi, sharing details from Shree Properties.' };
+          window.location.href = `mailto:?subject=${encodeURIComponent(state.truthFile.businessName + ' Follow Up')}&body=${encodeURIComponent(sample.reply)}`;
+        };
+
+        document.getElementById('testCalBtn').onclick = () => {
+          const tomorrow = addDaysISO(1).replace(/-/g, '');
+          const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Sales Desk Follow Up')}&details=${encodeURIComponent('Follow up with priority leads from AI Sales Desk.')}&dates=${tomorrow}T100000/${tomorrow}T103000`;
+          window.open(url, '_blank', 'noopener');
+        };
+
+        document.getElementById('testCsvBtn').onclick = () => exportLeadsCSV();
+        document.getElementById('testGeminiBtn').onclick = () => showToast('Connected to Gemini via Canvas runtime');
+
+        const upgradeTools = [
+          { name: 'WhatsApp Business API', desc: 'Automatic background sending and delivery receipts.' },
+          { name: 'Google Sheets', desc: 'Live two-way lead database synced in real time.' },
+          { name: 'CRM Two Way Sync', desc: 'Push scored leads and notes straight into HubSpot or Zoho.' }
+        ];
+
+        document.getElementById('upgradeConnectionsGrid').innerHTML = upgradeTools.map((u) => `
+          <div class="card-static" style="opacity:0.55;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s1);">
+              <h3 style="font-size:15px;">${escapeHtml(u.name)}</h3>
+              <span class="chip gold">Upgrade</span>
+            </div>
+            <p class="card-text" style="font-size:13px;color:var(--text-muted);">${escapeHtml(u.desc)}</p>
+          </div>
+        `).join('');
+      }
+
+      // Upgrades Page
+      function renderUpgrades() {
+        const groups = [
+          {
+            title: 'In this build',
+            built: true,
+            items: [
+              { name: 'Nine agent pipeline', desc: 'End-to-end autonomous intake, scoring, drafting, verification and briefing.', price: 'Built' },
+              { name: 'The Truth File', desc: 'Hard business boundary preventing hallucinated prices or false promises.', price: 'Built' },
+              { name: 'Fact check on every reply', desc: 'Dedicated Checker agent auditing every claim against your Truth File.', price: 'Built' },
+              { name: 'Voice note and screenshot intake', desc: 'Multimodal audio transcription and chat screenshot extraction.', price: 'Built' },
+              { name: 'Replies in the buyer language', desc: 'Automatic matching across English, Hinglish, Marathi and Hindi.', price: 'Built' },
+              { name: 'One click to WhatsApp email and calendar', desc: 'Pre-filled message links and 10 AM calendar event shortcuts.', price: 'Built' },
+              { name: 'The agent ledger', desc: 'Timestamped, expandable execution audit log with CSV export.', price: 'Built' },
+              { name: 'CSV export', desc: 'Instant spreadsheet download of all scored leads and replies.', price: 'Built' }
+            ]
+          },
+          {
+            title: 'Quick wins, one more prompt each',
+            built: false,
+            items: [
+              { name: 'Brand voice pack', desc: 'Custom tone presets for luxury, formal or neighborhood brokers.', price: 'Rs 2,500 to 5,000' },
+              { name: 'Extra languages', desc: 'Add Gujarati, Tamil, Telugu and Kannada reply templates.', price: 'Rs 3,000 to 6,000' },
+              { name: 'Objection playbook', desc: 'Expandable library of proven rebuttals tied to your inventory.', price: 'Rs 4,000 to 7,500' },
+              { name: 'Audio morning briefing', desc: 'Daily spoken summary tuned to your team roster.', price: 'Rs 3,500 to 6,500' }
+            ]
+          },
+          {
+            title: 'Growth, a second tool',
+            built: false,
+            items: [
+              { name: 'Google Sheets as the database', desc: 'Persist every lead, score and reply automatically across sessions.', price: 'Rs 8,000 to 15,000' },
+              { name: 'Routing by salesperson', desc: 'Assign leads by locality, budget tier or language automatically.', price: 'Rs 10,000 to 18,000' },
+              { name: 'Instant alerts', desc: 'Real-time ping when a hot lead over 85 arrives.', price: 'Rs 6,000 to 12,000' },
+              { name: 'Weekly owner report', desc: 'Automated Sunday summary of pipeline movement and lost deals.', price: 'Rs 7,500 to 14,000' },
+              { name: 'Scoring tuned to past deals', desc: 'Calibrate lead weights using your last 100 closed transactions.', price: 'Rs 12,000 to 22,000' }
+            ]
+          },
+          {
+            title: 'Advanced, product level',
+            built: false,
+            items: [
+              { name: 'WhatsApp Business API', desc: 'Official Meta API integration for automated sequence delivery.', price: 'Rs 25,000 to 45,000' },
+              { name: 'CRM two way sync', desc: 'Bi-directional sync with Zoho, Salesforce or LeadSquared.', price: 'Rs 30,000 to 55,000' },
+              { name: 'Team workspace', desc: 'Multi-user logins, role permissions and shared call queues.', price: 'Rs 35,000 to 65,000' }
+            ]
+          }
+        ];
+
+        document.getElementById('upgradesContainer').innerHTML = groups.map((g) => `
+          <section class="section-gap">
+            <div style="display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s3);">
+              <span class="mono-label gold">${escapeHtml(g.title)}</span>
+              <div style="flex:1;height:1px;background:var(--border);"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:var(--s2);">
+              ${g.items.map((item) => `
+                <div class="card upgrade-row">
+                  <div class="upgrade-left">
+                    <div class="sq-badge ${g.built ? 'built' : 'plus'}">${g.built ? '✓' : '+'}</div>
+                    <div style="min-width:0;">
+                      <div style="font-weight:600;font-size:14px;">${escapeHtml(item.name)}</div>
+                      <div class="card-text" style="font-size:12px;color:var(--text-muted);">${escapeHtml(item.desc)}</div>
+                    </div>
+                  </div>
+                  <div class="mono-label" style="color:${g.built ? 'var(--green)' : 'var(--gold)'};">${escapeHtml(item.price)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `).join('');
+      }
+
+      // CSV Exports & Clipboard
+      function copyTextToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = sanitizeDashes(text);
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function downloadCSVFile(filename, rows) {
+        const csvContent = rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function exportLeadsCSV() {
+        const header = ['Name', 'Phone', 'Channel', 'Language', 'Temperature', 'Score', 'Objection', 'Offer', 'Price Line', 'Reply', 'Verified'];
+        const rows = state.leads.map((l) => [
+          l.name, l.phone, l.channel, l.language, l.temperature, l.score ?? '', l.objection ?? '', l.offer ?? '', l.price_line ?? '', l.reply ?? '', l.checker_verdict ?? ''
+        ]);
+        downloadCSVFile('ai-sales-desk-leads.csv', [header, ...rows]);
+        showToast('Exported leads CSV');
+      }
+
+      function exportLedgerCSV() {
+        const header = ['Time', 'Agent', 'Action', 'In', 'Out', 'Took', 'Status'];
+        const rows = state.ledger.map((r) => [r.time, r.agent, r.action, r.inText, r.outText, r.took, r.status]);
+        downloadCSVFile('ai-sales-desk-ledger.csv', [header, ...rows]);
+        showToast('Exported agent ledger CSV');
+      }
+
+      // Navigation & Truth File Binding
+      function switchPage(pageKey) {
+        document.querySelectorAll('.page').forEach((p) => p.classList.add('hidden'));
+        const target = document.getElementById(`page-${pageKey}`);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('#navList .nav-item').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.page === pageKey);
+        });
+
+        if (pageKey === 'insights') renderInsights();
+      }
+
+      function loadTruthFileIntoForm() {
+        const tf = state.truthFile;
+        document.getElementById('tfBusinessName').value = tf.businessName;
+        document.getElementById('tfContact').value = tf.contact;
+        document.getElementById('tfWhatYouSell').value = tf.whatYouSell;
+        document.getElementById('tfPriceList').value = tf.priceList;
+        document.getElementById('tfTimings').value = tf.timings;
+        document.getElementById('tfAreas').value = tf.areas;
+        document.getElementById('tfNeverPromise').value = tf.neverPromise;
+      }
+
+      function saveTruthFileFromForm() {
+        state.truthFile = {
+          businessName: sanitizeDashes(document.getElementById('tfBusinessName').value.trim()) || 'Shree Properties',
+          contact: sanitizeDashes(document.getElementById('tfContact').value.trim()) || '0000000000',
+          whatYouSell: sanitizeDashes(document.getElementById('tfWhatYouSell').value.trim()),
+          priceList: sanitizeDashes(document.getElementById('tfPriceList').value.trim()),
+          timings: sanitizeDashes(document.getElementById('tfTimings').value.trim()),
+          areas: sanitizeDashes(document.getElementById('tfAreas').value.trim()),
+          neverPromise: sanitizeDashes(document.getElementById('tfNeverPromise').value.trim())
+        };
+        document.getElementById('topbarBizName').textContent = state.truthFile.businessName;
+        playClickSound();
+        showToast('Truth File saved for this session');
+      }
+
+      // Initialization
+      function init() {
+        loadTruthFileIntoForm();
+        initBoardDragDrop();
+
+        // Mute button initial state
+        const muteBtn = document.getElementById('muteToggleBtn');
+        muteBtn.textContent = state.muted ? 'Muted' : 'Sound On';
+        muteBtn.onclick = () => {
+          state.muted = !state.muted;
+          localStorage.setItem('ai_sales_desk_muted', state.muted ? '1' : '0');
+          muteBtn.textContent = state.muted ? 'Muted' : 'Sound On';
+          if (!state.muted) playClickSound();
+        };
+
+        // Step mode toggle
+        const stepToggle = document.getElementById('stepModeToggle');
+        stepToggle.onchange = () => {
+          state.stepMode = stepToggle.checked;
+          if (!state.stepMode && state.pausedAtIndex !== null && !state.isRunning) {
+            runPipelineFrom(state.pausedAtIndex);
+          }
+        };
+
+        // Navigation
+        document.querySelectorAll('#navList .nav-item').forEach((btn) => {
+          btn.onclick = () => switchPage(btn.dataset.page);
+        });
+
+        // Search
+        document.getElementById('searchInput').oninput = (e) => {
+          state.searchQuery = e.target.value;
+          renderBoard();
+        };
+
+        // Channel pills
+        document.querySelectorAll('#channelPicker .pill-btn').forEach((btn) => {
+          btn.onclick = () => {
+            document.querySelectorAll('#channelPicker .pill-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.selectedChannel = btn.dataset.ch;
+          };
+        });
+
+        // Sample leads button
+        document.getElementById('loadSampleBtn').onclick = () => {
+          document.getElementById('intakeTextarea').value = SAMPLE_LEADS_TEXT;
+          playClickSound();
+          showToast('8 sample leads loaded');
+        };
+
+        // Run buttons
+        const triggerRun = () => {
+          if (!document.getElementById('intakeTextarea').value.trim() && !state.leads.length) {
+            document.getElementById('intakeTextarea').value = SAMPLE_LEADS_TEXT;
+          }
+          runPipelineFrom(0);
+        };
+        document.getElementById('topRunBtn').onclick = triggerRun;
+        document.getElementById('deskRunBtn').onclick = triggerRun;
+        document.getElementById('pipelineRunBtn').onclick = triggerRun;
+
+        // Retry failed agent button
+        document.getElementById('retryAgentBtn').onclick = () => {
+          if (state.failedAgentIndex !== null) {
+            runPipelineFrom(state.failedAgentIndex);
+          }
+        };
+
+        // Uploads
+        document.getElementById('uploadVoiceBtn').onclick = () => document.getElementById('voiceInput').click();
+        document.getElementById('voiceInput').onchange = (e) => handleVoiceUpload(e.target.files[0]);
+
+        document.getElementById('uploadShotBtn').onclick = () => document.getElementById('shotInput').click();
+        document.getElementById('shotInput').onchange = (e) => handleScreenshotUpload(e.target.files[0]);
+
+        document.getElementById('uploadCsvBtn').onclick = () => document.getElementById('csvInput').click();
+        document.getElementById('csvInput').onchange = (e) => handleCSVUpload(e.target.files[0]);
+
+        // CSV exports
+        document.getElementById('exportCsvBtn').onclick = exportLeadsCSV;
+        document.getElementById('downloadLedgerBtn').onclick = exportLedgerCSV;
+
+        // Truth file save
+        document.getElementById('saveTruthBtn').onclick = saveTruthFileFromForm;
+
+        // Drawer events
+        document.getElementById('closeDrawerBtn').onclick = closeLeadDrawer;
+        document.getElementById('drawerScrim').onclick = closeLeadDrawer;
+        document.querySelectorAll('#drawerTabs .drawer-tab').forEach((btn) => {
+          btn.onclick = () => {
+            state.activeDrawerTab = btn.dataset.tab;
+            renderDrawerBody();
+          };
+        });
+
+        // Inspector modal events
+        document.getElementById('closeInspectorBtn').onclick = closeAgentInspector;
+        document.getElementById('inspectorScrim').onclick = (e) => {
+          if (e.target.id === 'inspectorScrim') closeAgentInspector();
+        };
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeAgentInspector();
+            closeLeadDrawer();
+          }
+        });
+
+        renderAll();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

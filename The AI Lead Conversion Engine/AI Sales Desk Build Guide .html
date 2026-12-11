@@ -1,0 +1,435 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Sales Desk Build Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#EAF1F5;--paper:#FFFFFF;--ink:#0B1020;--ink2:#44506B;--line:#C9D6DF;--gold:#F2A541;--goldsoft:#FCE9C8;--leaf:#2E7D5B;--leafsoft:#DDF0E6;--rose:#C8475D;--rosesoft:#F8DEE3;--blue:#3E86B5;--bluesoft:#DCEBF5;--deep:#0B1020;--cream:#FFF3E2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sky:#0F1A2E;--paper:#16233B;--ink:#EEF3F8;--ink2:#AEB9CC;--line:#2C3C58;--goldsoft:#3A2E17;--leafsoft:#173528;--rosesoft:#3A1C24;--bluesoft:#17304A;color-scheme:dark}}
+:root[data-theme="dark"]{--sky:#0F1A2E;--paper:#16233B;--ink:#EEF3F8;--ink2:#AEB9CC;--line:#2C3C58;--goldsoft:#3A2E17;--leafsoft:#173528;--rosesoft:#3A1C24;--bluesoft:#17304A;color-scheme:dark}
+*{box-sizing:border-box}
+html{overflow-x:hidden}
+body{margin:0;background:var(--sky);color:var(--ink);font:400 17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.12}
+p{margin:0 0 .6em;max-width:78ch}
+a{color:inherit;text-underline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--sky) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:9px;padding-bottom:9px;scrollbar-width:none}
+nav a{white-space:nowrap;text-decoration:none;font-size:14.5px;padding:5px 11px;border-radius:999px;color:var(--ink2);font-weight:700}
+nav a:hover{background:var(--paper);color:var(--ink)}
+header{background:var(--deep);color:var(--cream);padding:44px 0 36px}
+header h1{font-size:clamp(32px,6vw,58px);font-weight:800;letter-spacing:-.02em;color:var(--cream)}
+header p{color:#BFD3CF;font-size:19px;margin-top:12px;max-width:72ch}
+header a{color:var(--gold)}
+.minutes{display:inline-block;background:var(--gold);color:#0B1020;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px;margin-bottom:14px}
+section{padding:40px 0;border-bottom:1px solid var(--line);scroll-margin-top:58px}
+section h2{font-size:clamp(25px,3.6vw,34px);font-weight:800;margin-bottom:8px;scroll-margin-top:62px}
+.sub{color:var(--ink2);margin-bottom:18px}
+.oneline{background:var(--goldsoft);border-radius:12px;padding:14px 16px;margin-top:16px;font-size:17px}
+.callout{background:var(--goldsoft);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:11px 14px;font-size:16px;margin-top:14px}
+.open{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px}
+.tab{background:var(--paper);border-radius:12px;padding:12px 14px;min-width:0;overflow-wrap:anywhere}
+.tab .n{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;color:#B5741C;font-size:20px;margin-right:6px}
+.tab small{display:block;color:var(--ink2);font-size:14px;margin-top:3px}
+.prompt{background:var(--paper);border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;position:relative;margin:10px 0;min-width:0}
+.prompt .tag{font-weight:700;font-size:14px;color:var(--ink2);margin-bottom:6px;padding-right:76px}
+.prompt pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 "Atkinson Hyperlegible",sans-serif;max-height:460px;overflow:auto}
+.copy{position:absolute;top:10px;right:10px;font:inherit;font-size:13px;border:1px solid var(--line);background:var(--sky);color:var(--ink);border-radius:999px;padding:3px 11px;cursor:pointer}
+.copy:hover{background:var(--goldsoft)}
+.check{background:var(--leafsoft);border-radius:12px;padding:12px 16px;margin-top:12px}
+.check ul{margin:6px 0 0;padding-left:20px}
+.check li{margin:4px 0}
+.tw{overflow-x:auto;background:var(--paper);border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Bricolage Grotesque",sans-serif;background:var(--sky)}
+tr:last-child td{border-bottom:0}
+ol.steps,ul.steps{padding-left:22px;margin:6px 0 0;max-width:80ch}
+ol.steps li,ul.steps li{margin:8px 0}
+.qa{display:grid;gap:10px}
+.qa div{background:var(--paper);border-radius:12px;padding:12px 14px}
+.qa b{display:block;margin-bottom:3px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.sw{border-radius:10px;padding:10px 12px;font:700 13px/1.3 "Atkinson Hyperlegible",sans-serif;min-width:112px;border:1px solid rgba(0,0,0,.12)}
+.sw small{display:block;font-weight:400;opacity:.78;font-size:11.5px;margin-top:2px}
+footer{padding:28px 0 50px;color:var(--ink2);font-size:14.5px}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <a href="#need">What you need</a><a href="#look">The look</a><a href="#p0">Open Canvas</a><a href="#p1">Prompt 1</a><a href="#p2">Prompt 2</a><a href="#p3">Prompt 3</a><a href="#p4">Prompt 4</a><a href="#run">Run it</a><a href="#share">Share</a><a href="#debug">Debug</a><a href="#rules">Rules</a>
+</div></nav>
+
+<header><div class="wrap">
+ <span class="minutes">Live build · 4 prompts · about 30 minutes · zero rupees</span>
+ <h1>AI Sales Desk</h1>
+ <p>Nine AI agents turn messy enquiries into scored leads, ready replies and a morning call list. Built free in Gemini Canvas, with every agent visible on screen as it works. Paste four prompts, check each layer, done.</p>
+ <p style="margin-top:14px"><a href="https://claude.ai/artifact/72J8kqaC45h8JyFcECdBac"><b>See the finished desk first</b></a>, so you know what each prompt is building toward.</p>
+</div></header>
+
+<section id="need"><div class="wrap">
+ <h2>What you need</h2>
+ <div class="open">
+  <div class="tab"><span class="n">1</span><b>A Google account, 18 or over</b><small>Adding Gemini features to a Canvas app needs you signed in and 18 or over.</small></div>
+  <div class="tab"><span class="n">2</span><b>Chrome on a laptop</b><small>The audio briefing and the file uploads work best there.</small></div>
+  <div class="tab"><span class="n">3</span><b>Nothing else</b><small>No API key, no card, no CRM, no WhatsApp Business account. The app comes loaded with 8 sample leads and a sample rate card.</small></div>
+ </div>
+ <div class="oneline"><b>Free or Pro?</b> Canvas works on the free Gemini plan. A Google AI Pro account gives stronger models and higher limits, so long prompts like these build more reliably. Either way the finished app costs nothing to run.</div>
+</div></section>
+
+<section id="look"><div class="wrap">
+ <h2>What you are building</h2>
+ <p class="sub">A six page dashboard, dark and minimal, where the AI team works in front of you. Click any agent to see its exact instructions, and switch on step mode to walk a room through the handoffs one at a time.</p>
+ <div class="tw"><table><thead><tr><th style="width:20%">Page</th><th>What it holds</th></tr></thead><tbody>
+  <tr><td><b>Desk</b></td><td>The lead board. Hot, warm and cold columns, scores with the customer's own words as proof, and a detail panel per lead with the reply, the objection and the follow up plan</td></tr>
+  <tr><td><b>Pipeline</b></td><td>The nine agents in a row, lighting up one by one as they work, with a live message under each. Below it, the Agent Ledger: every action, timestamp, duration and output</td></tr>
+  <tr><td><b>Insights</b></td><td>Four hand drawn charts, the desk score, the pipeline value counting up, and the badges</td></tr>
+  <tr><td><b>Connections</b></td><td>Every tool the desk talks to, with a green dot when it is ready and a test button. WhatsApp, email, calendar, CSV, Gemini</td></tr>
+  <tr><td><b>Truth File</b></td><td>The rate card and the rules. The only facts any agent may use</td></tr>
+  <tr><td><b>Upgrades</b></td><td>What this desk already does, and the 13 upgrades you can sell a client on top of it</td></tr>
+ </tbody></table></div>
+ <h3 style="margin-top:22px;font-size:19px">The colour palette</h3>
+ <div class="swatches">
+  <div class="sw" style="background:#0B1020;color:#E8EEF9">#0B1020<small>Page background</small></div>
+  <div class="sw" style="background:#121A2E;color:#E8EEF9">#121A2E<small>Panels</small></div>
+  <div class="sw" style="background:#18223C;color:#E8EEF9">#18223C<small>Cards</small></div>
+  <div class="sw" style="background:#2A3A5E;color:#E8EEF9">#2A3A5E<small>Borders</small></div>
+  <div class="sw" style="background:#FFB547;color:#0B1020">#FFB547<small>Brand gold</small></div>
+  <div class="sw" style="background:#FF5F57;color:#fff">#FF5F57<small>Hot lead, alert</small></div>
+  <div class="sw" style="background:#58A6FF;color:#0B1020">#58A6FF<small>Cold lead</small></div>
+  <div class="sw" style="background:#3FD98B;color:#0B1020">#3FD98B<small>Verified, done</small></div>
+  <div class="sw" style="background:#93A3C4;color:#0B1020">#93A3C4<small>Muted text</small></div>
+ </div>
+ <p class="sub">Gold is the only brand colour. The temperature colours carry meaning, never decoration. Everything else is grey on dark.</p>
+ <h3 style="font-size:19px">The nine agents</h3>
+ <div class="tw"><table><thead><tr><th style="width:5%">#</th><th style="width:22%">Agent</th><th>One job</th><th style="width:26%">Built in</th></tr></thead><tbody>
+  <tr><td>1</td><td><b>Intake</b></td><td>Turns pasted text, a voice note or a screenshot into clean lead rows</td><td>Prompt 2</td></tr>
+  <tr><td>2</td><td><b>Qualifier</b></td><td>Scores hot, warm or cold and quotes the customer's own words as proof</td><td>Prompt 2</td></tr>
+  <tr><td>3</td><td><b>Objection Spotter</b></td><td>Names the real blocker: price, trust, timing, location, comparing, browsing</td><td>Prompt 2</td></tr>
+  <tr><td>4</td><td><b>Offer Matcher</b></td><td>Picks the right package from the Truth File for this lead</td><td>Prompt 3</td></tr>
+  <tr><td>5</td><td><b>Reply Writer</b></td><td>Writes the reply in the customer's language and the channel's tone</td><td>Prompt 3</td></tr>
+  <tr><td>6</td><td><b>Checker</b></td><td>Grades every reply against the Truth File and flags anything invented</td><td>Prompt 3</td></tr>
+  <tr><td>7</td><td><b>Follow Up Planner</b></td><td>Builds a dated 4 touch plan with the message for each touch</td><td>Prompt 4</td></tr>
+  <tr><td>8</td><td><b>Briefing</b></td><td>Writes tomorrow's call list, and reads it aloud</td><td>Prompt 4</td></tr>
+  <tr><td>9</td><td><b>Loss Analyst</b></td><td>Finds the repeating pattern in the cold and lost leads</td><td>Prompt 4</td></tr>
+ </tbody></table></div>
+</div></section>
+
+<section id="p0"><div class="wrap">
+ <h2>Step 0. Open Canvas</h2>
+ <ol class="steps">
+  <li>Go to <a href="https://gemini.google.com">gemini.google.com</a> and sign in.</li>
+  <li>Start a <b>New chat</b>. On a Pro account, pick the strongest model in the model picker.</li>
+  <li>Below the text box, open the tools menu and choose <b>Canvas</b>.</li>
+ </ol>
+ <p class="sub">Keep this one chat for all four prompts. Every prompt builds on the app from the one before, so never start a new chat partway through.</p>
+</div></section>
+
+<section id="p1"><div class="wrap">
+ <h2>Prompt 1. The desk, the pipeline view and the ledger</h2>
+ <p class="sub">Builds the whole dashboard with no AI yet: five pages, the agent relay strip, the ledger, the charts, the gamification layer and 8 sample leads so everything is alive from the first minute. Takes Gemini 3 to 5 minutes.</p>
+ <div class="prompt"><div class="tag">Paste in Canvas</div><pre>Build "AI Sales Desk" as ONE self contained HTML file with inline CSS and vanilla JavaScript. No frameworks and no external libraries except Google Fonts. It turns messy sales enquiries into scored leads, ready replies and a follow up plan, run by a team of 9 AI agents. Build every part below completely, with no placeholders and no "add later" comments. Never use em dashes or en dashes anywhere in the app's text.
+
+DESIGN SYSTEM
+Colours: page #0B1020, panels #121A2E, cards #18223C, raised cards #1E2A4A, borders #2A3A5E, primary text #E8EEF9, muted text #93A3C4, brand gold #FFB547, hot #FF5F57, warm #FFB547, cold #58A6FF, verified green #3FD98B, alert red #FF5F57.
+Fonts from Google Fonts: Space Grotesk for headings and numbers, Inter for body text, JetBrains Mono for small uppercase labels and timestamps.
+Shape and space: 16px rounded cards, 1px borders, soft shadows, plenty of breathing room. Minimal and calm. Apart from the temperature chips, never more than two colours in one view.
+Spacing scale. Define :root{--s1:8px;--s2:12px;--s3:16px;--s4:24px;--s5:32px} and use ONLY these five values for every padding, margin and gap in the entire file. Every card uses padding:var(--s3). Every grid gap uses var(--s3). Every page wrapper uses padding:var(--s4). No other spacing numbers anywhere, so every edge in the app lines up with every other edge.
+Labels: small uppercase mono, 11px, letter spacing 0.12em, in muted text or gold.
+Motion: every transition eases with cubic-bezier(.2,.7,.2,1) over 200 to 400ms. Cards lift 2px with a deeper shadow and a gold border on hover. Buttons glow softly gold on hover and press down 1px on click. Every number animates by counting up when it changes. New cards fade in and slide up 12px, staggered 40ms apart. Charts draw themselves on first view. Inside a media query for prefers-reduced-motion, turn all of this off.
+Sound: soft Web Audio clicks when an agent finishes and a two note chime when a full run ends, with a mute toggle in the top bar that is remembered.
+
+STRUCTURE, APPLY THESE BEFORE ANY OTHER CSS
+The very first rule in the stylesheet must be *,*::before,*::after{box-sizing:border-box}
+The app shell is a two column grid whose main column must be allowed to shrink: .app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh} and .main{min-width:0;overflow-x:hidden}
+Give min-width:0 to every grid child and every flex child that holds cards, including the board columns, the lead cards, the relay nodes and the ledger wrapper. A grid or flex child defaults to min-width:auto and will refuse to shrink below its contents, which pushes the whole page off the right edge.
+Every page wrapper is .page{max-width:1280px;margin:0 auto;padding:var(--s4)} so nothing stretches on a wide screen.
+Any text inside a card wraps with overflow-wrap:anywhere and word-break:break-word, so one long customer message can never widen the layout.
+Every row of chips, tags or pills is display:flex with flex-wrap:wrap and gap:var(--s1).
+Every textarea is width:100% with min-height:140px and resize:vertical, never clipped.
+Any wide table is wrapped in a div with overflow-x:auto so the table scrolls, not the page.
+The finished page must show no horizontal scrollbar at 1280px, 1024px and 390px wide.
+
+LAYOUT
+A fixed left sidebar 220px wide: the wordmark "AI Sales Desk" with a small gold dot, then 6 nav items with inline SVG icons: Desk, Pipeline, Insights, Connections, Truth File, Upgrades. Each nav item is display:flex, align-items:center, gap:10px, padding:10px 12px, margin-bottom:4px, 8px radius, so they sit compactly and evenly. No large vertical gaps between nav items. The active item gets a 3px gold bar on its left and a lighter background. At the bottom of the sidebar, a live status block: a coloured dot, the name of the agent working right now and its current message, or "Idle" when nothing is running.
+A top bar: the business name from the Truth File, a search box that filters leads as you type, a small ring showing "0 of 9" agents finished, a "Step mode" switch, the mute toggle and a gold "Run the agents" button.
+The main area swaps between the 6 pages with a 200ms fade. Under 900px wide, the sidebar becomes a fixed bottom bar of 6 icons and the main area goes full width.
+
+PAGE 1. DESK
+Top row of 4 stat tiles, each a card with a mono label, a big counting number and a thin sparkline or progress bar: Total leads, Hot leads, Replies ready, Pipeline value in rupees.
+Below, an intake card: a large textarea with the placeholder "Paste your WhatsApp chat export, Instagram DMs, website form entries or portal emails here", a channel picker (WhatsApp, Instagram, Website form, Portal, Mixed), a "Load sample leads" button and a gold "Run the agents" button.
+Below that, a board built as .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s3);align-items:start} holding three columns: HOT, WARM, COLD, each with min-width:0. It drops to two columns below 1100px and one column below 760px. Each column has a coloured header bar in its temperature colour with a count. Lead cards inside show: the name, a channel icon, the score out of 100 in a small ring, the first line of their message, and chips for the objection and the offer. Cards are draggable between columns and the counts update.
+Clicking a card opens a right side detail drawer, 420px wide, sliding in from the right, with tabs: Message, Score, Reply, Follow up, Call prep. Each tab is empty until the agent that fills it has run, and shows "Waiting for the Reply Writer" style text instead of being blank.
+A "Export CSV" button above the board.
+
+PAGE 2. PIPELINE
+The hero of the app. A horizontal relay of 9 agent nodes connected by 1px lines: Intake, Qualifier, Objection Spotter, Offer Matcher, Reply Writer, Checker, Follow Up Planner, Briefing, Loss Analyst. On narrow screens it becomes a vertical stack.
+Each node is a rounded square card with the agent number, the agent name, a one line job description, a status dot and a live message line underneath.
+Four states, clearly different: IDLE is dim at 45 percent opacity with a grey dot. WORKING has a gold border, a slow pulsing ring around the dot and its live message visible. DONE has a green dot, a tick and the output summary, for example "23 leads scored". FAILED has a red dot and the reason in one short line.
+While a run is on, a small gold dot travels along the connector line from the finished agent to the next one, taking 600ms, and the next node switches to WORKING when it arrives.
+HANDOFF LABELS. Under each node, a small uppercase mono line naming what that agent hands to the next one, dim until the agent is done and then gold: "8 clean leads", "scores and proof", "blockers named", "offers matched", "8 drafts", "7 verified, 1 fixed", "6 dated plans", "call list". The last node has none. Hide these under 1180px.
+AGENT INSPECTOR. Clicking any node opens a centred modal over a dark scrim, closed by its X, by the Escape key or by clicking outside: the agent number and its state with the real duration, its name and job, then "Its instructions" showing the exact text that agent is sent, in a mono block on a darker panel, then two columns, "What it received" and "What it produced", holding that agent's real input summary and real output. For now, before the AI exists, show the placeholder instructions I will give you in the next prompt as "Comes in the next prompt". Under the relay, one line: "Click any agent to see its exact instructions, what it received and what it produced."
+STEP MODE. When the Step mode switch is on, the pipeline pauses after every agent and shows a bar under the relay: "Agent 03 done. Next up: Offer Matcher, picks what to quote", with a gold "Run agent 04" button. Nothing advances until I click it. With the switch off it runs straight through. The switch can be flicked between agents mid run.
+Live messages to show while each agent works: Intake "Reading 23 messages", Qualifier "Scoring lead 4 of 23", Objection Spotter "Finding the real blocker", Offer Matcher "Matching to your rate card", Reply Writer "Writing the reply for Priya", Checker "Checking 23 replies against the Truth File", Follow Up Planner "Planning 4 touches for 23 leads", Briefing "Writing tomorrow's call list", Loss Analyst "Looking for the pattern in 9 cold leads".
+Under the relay, THE AGENT LEDGER: a table with the columns Time, Agent, Action, In, Out, Took, Status. Every single agent action adds a row the moment it happens, newest at the top, sliding in. Clicking a row expands it to show the exact output that agent produced, in a mono font on a darker panel. A "Download ledger CSV" button sits above the table. The ledger is the proof of what the AI did, so never clear it during a session.
+
+PAGE 3. INSIGHTS
+A "Desk Score" gauge out of 100 at the top left, drawn as a 200px semicircle in SVG with a gold needle that animates to its value, plus one line explaining the score: replies ready, leads with evidence, and follow ups planned, as a percentage of all leads.
+Beside it, three small cards: Pipeline value in rupees counting up, Average lead score, and Leads with no reply yet.
+Then four charts, all hand drawn in inline SVG with no chart library, each with hover tooltips and a 600ms draw in animation:
+1. A donut of hot, warm and cold, in their temperature colours, with the total in the middle.
+2. Horizontal bars of leads by channel, in gold.
+3. Horizontal bars of objections ranked, most common first.
+4. An area chart of leads by day over the last 7 days.
+At the bottom, a BADGES row: pill shaped badges that light up gold when earned and stay grey when not. Inbox Zero when every lead has a reply, Fact Checked when every reply passed the Checker, Fast Desk when the desk score is above 80, Full House when all 9 agents have run, and Follow Through when every hot lead has a dated follow up. A tooltip on each badge says how to earn it.
+
+PAGE 4. CONNECTIONS
+A calm page of cards, one per tool, each with a status dot, the tool name, one line of plain English, and a Test button. Keep it minimal: no logos, no marketing.
+Ready now: WhatsApp "Opens WhatsApp with the reply already typed. Nothing to set up." Email "Opens your mail app with the subject and body filled in." Google Calendar "Adds a follow up reminder to your calendar." CSV Export "Downloads your leads for any CRM or Google Sheets." Gemini "Connected through Canvas. No API key needed."
+Build the Test buttons now so they work: WhatsApp opens a wa.me link with a sample message, Email opens a mailto link, Calendar opens a Google Calendar event link for tomorrow 10 AM, CSV downloads the current leads. Gemini shows "Connected" for now.
+Below a divider, an UPGRADES block of 3 greyed cards with a small "Upgrade" tag and no buttons: WhatsApp Business API for automatic sending, Google Sheets as a live lead database, CRM two way sync. One line each on what it adds.
+
+PAGE 6. UPGRADES
+A calm page in four groups, each with a small heading and a divider line, each row a card with a small square badge, a name, one line of plain English and a price on the right.
+Group 1, "In this build", eight rows with a green tick badge and the word "Built" in green: Nine agent pipeline, The Truth File, Fact check on every reply, Voice note and screenshot intake, Replies in the buyer's language, One click to WhatsApp email and calendar, The agent ledger, CSV export.
+Group 2, "Quick wins, one more prompt each": Brand voice pack, Extra languages, Objection playbook, Audio morning briefing.
+Group 3, "Growth, a second tool": Google Sheets as the database, Routing by salesperson, Instant alerts, Weekly owner report, Scoring tuned to past deals.
+Group 4, "Advanced, product level": WhatsApp Business API, CRM two way sync, Team workspace.
+Groups 2 to 4 use a plus badge and a gold price in rupees. Put a sensible rupee range on each from my pricing guide, and under the page one line: "Prices are suggested starting points, not market data."
+
+PAGE 5. TRUTH FILE
+A card explaining in one line: "This is the only truth your agents may use. Anything not written here will never appear in a reply."
+Fields: Business name, What you sell, Price list (large textarea), Timings, Service areas, What we never promise (large textarea), Contact number.
+Prefill with this sample business and say clearly that it is an example to replace:
+Business name: Shree Properties
+What you sell: 1 BHK, 2 BHK and 3 BHK flats in Wakad, Hinjewadi and Baner, Pune. Resale and new. Sale and rent.
+Price list: 1 BHK sale 45 to 55 lakh. 2 BHK sale 75 to 95 lakh. 3 BHK sale 1.2 to 1.6 crore. 1 BHK rent 14,000 to 18,000. 2 BHK rent 22,000 to 28,000. Brokerage 1 percent of deal value on sale, one month rent on rental.
+Timings: Site visits Monday to Saturday 10 AM to 6 PM. Sunday by appointment only.
+Service areas: Wakad, Hinjewadi, Baner, Balewadi
+What we never promise: Any discount on brokerage. A fixed possession date. Loan approval. Any price not in the list above.
+Contact number: 0000000000
+A "Save the Truth File" button that keeps it in memory for the session.
+
+SAMPLE LEADS
+The "Load sample leads" button fills the intake box with these 8 enquiries, exactly as written, so the desk has something real to work on:
+1. WhatsApp, Priya Sharma, 9800000001: Hi, saw your 2 BHK listing in Wakad. Budget around 85 lakh. Can we do a site visit this Saturday? We need to shift before March.
+2. Instagram DM, Rahul: price kya hai 3bhk ka
+3. Website form, Anjali Deshmukh, 9800000003: Looking for a 2 BHK rental in Baner, budget 25000, family of 4, need covered parking.
+4. WhatsApp voice note, Sunil Patil, 9800000004: Namaskar, mala Hinjewadi madhe 1 BHK bhadyane pahije, budget 16000 paryant.
+5. Portal email, Karan Mehta, 9800000005: Enquiry for 3 BHK in Baner. Budget 1.4 crore. I am comparing three options. What is your best rate?
+6. Instagram DM, Neha: just browsing, what all do you have
+7. WhatsApp, Amit, 9800000007: bhai brokerage kam karoge kya? 2bhk chahiye wakad me
+8. Website form, Fatima Khan, 9800000008: Need a 3 BHK to purchase, budget 1.5 crore, loan pre approved, want a ready possession property, can visit on a weekday evening.
+
+FOR NOW, NO AI
+Gemini is added in the next prompt. For this build, "Run the agents" walks the relay with simple rules so the whole dashboard comes alive: split the pasted text into leads, score by keywords (a budget figure, a date or the words site visit, urgent, ready, pre approved push a lead hot; browsing, just looking, only price push it cold), fill the board, write ledger rows and move the gold dot along the relay with a 700ms pause per agent. Mark the agents that are not built yet as IDLE with the message "Comes in the next prompt".
+
+QUALITY
+No console errors in Chrome. Every button gives clear feedback. Keep all work in memory while the page is open.
+No horizontal scrollbar at any width. Check the page at 1280px, 1024px and 390px before you finish: nothing may be cut off at the right edge and no card may overlap another. Every card edge in a row must line up with the others.</pre><button class="copy" type="button">Copy</button></div>
+ <div class="check"><b>Check before Prompt 2</b><ul>
+  <li>The sidebar shows 5 pages and they all open. No red errors. If there is one, click <b>Show console</b>, copy the red text and send "Fix this error: [paste]. Change nothing else."</li>
+  <li>Click <b>Load sample leads</b>, then <b>Run the agents</b>. The relay lights up one agent at a time and the gold dot travels between them.</li>
+  <li>Lead cards land in the HOT, WARM and COLD columns, and the stat tiles count up.</li>
+  <li>The Pipeline page ledger has rows. Click one and it expands.</li>
+  <li>Click any agent node: the inspector opens with its job and its input and output boxes.</li>
+  <li>Switch on <b>Step mode</b> and run again. It should pause after every agent with a Run agent button.</li>
+  <li>On Connections, the WhatsApp Test button opens WhatsApp with a message already typed.</li>
+  <li>Drag the Canvas panel narrower. The board goes three columns, then two, then one, and <b>nothing is ever cut off at the right edge</b>. All card edges line up.</li>
+ </ul></div>
+</div></section>
+
+<section id="p2"><div class="wrap">
+ <h2>Prompt 2. Agents 1 to 3, and the voice note moment</h2>
+ <p class="sub">The AI layer. First click <b>Add Gemini features</b> at the bottom right of the Canvas panel, then paste this. Intake, Qualifier and Objection Spotter go live, and the desk starts reading voice notes and screenshots.</p>
+ <div class="prompt"><div class="tag">Click Add Gemini features first, then paste</div><pre>Keep everything that already works exactly as it is: all 5 pages, the relay, the ledger, the charts, the badges and the Truth File. Only add what I ask below. Do not change any layout, spacing or structural CSS. Output the COMPLETE single HTML file with every line, never partial snippets and never a "... existing code ..." placeholder.
+
+Wire the first three agents to real Gemini calls. Store the exact instruction text you send each agent, so the Agent Inspector shows the real instructions instead of a placeholder, and store each agent's real input summary and real output so the inspector and the ledger both show them. Each agent is a separate call with its own instructions, and each one writes its own ledger row with its real duration in milliseconds. The relay must show the true state: WORKING while the call is running, DONE with the output summary when it returns, FAILED with a short reason if it does not.
+
+AGENT 1, INTAKE
+Reads whatever is in the intake box and turns it into clean lead rows. Send Gemini the raw text and ask for ONE JSON array, one object per lead, with: name, phone, channel (WhatsApp, Instagram, Website form, Portal or Unknown), message (their words, cleaned up but never reworded), language (the language they wrote in, for example English, Hinglish, Marathi, Hindi), received (a date if one is visible, otherwise today).
+Rules to send with it: never invent a name or a phone number, use "Unknown" instead. Never merge two different people into one lead. Keep the message in the customer's own words. Never use em dashes or en dashes.
+
+ALSO ADD MULTIMODAL INTAKE
+Above the intake box, three small upload buttons:
+1. "Upload a voice note" accepting mp3, wav, m4a, ogg and webm. Send the audio to Gemini and ask it to transcribe it exactly, in the language spoken, then pass the transcript into Intake as a WhatsApp lead. Show the transcript in a small card first so I can read it before it becomes a lead.
+2. "Upload a screenshot" accepting jpg, png and webp. Send the image to Gemini and ask it to read every message visible in the screenshot, say who sent each one, and pass the customer's messages into Intake as an Instagram lead. Only read what is actually visible, never guess a name or a number.
+3. "Upload a CSV" with name, phone, channel and message columns, parsed in the browser with no AI.
+Each upload shows its own progress and its own ledger row. If Gemini cannot read audio or images here, show a clear message saying so and leave everything else working.
+
+AGENT 2, QUALIFIER
+Scores every lead from Intake. Send the lead and the Truth File, and ask for one JSON object per lead with: score (0 to 100), temperature (hot, warm or cold), evidence (a direct quote from the customer's own message that justifies the score, never your own words), budget_signal (yes, no or unclear), timeline (what they said about when, or "not stated"), reason (one short line).
+Rules to send with it: hot means a budget figure or a clear timeline or a visit request. Warm means real intent but a missing piece. Cold means browsing, or only a price question with nothing else. The evidence MUST be text that appears in the customer's message. If there is no such text, score it cold and set evidence to "nothing stated". Never raise a score because the lead sounds polite or wealthy.
+
+AGENT 3, OBJECTION SPOTTER
+Names the one real blocker per lead. Ask for JSON with: objection (exactly one of price, trust, timing, location, comparing, browsing or none), objection_evidence (their words again), and counter_angle (one line on what would move this lead forward, using only the Truth File).
+If the Truth File says the business never promises something the lead is asking for, set a flag conflict true and say which rule it hits. This flag must show as a red chip on the lead card reading "Against your rules".
+
+ON THE DESK
+Every lead card now shows the real score ring, the temperature colour, and the objection chip. Opening a lead shows the Score tab with the score, the evidence in quotation marks, the budget signal, the timeline and the reason, and the objection with its counter angle.
+If any Gemini call fails, keep every lead that already worked, mark only that agent FAILED, and show a "Try this agent again" button on the Pipeline page. Never lose my work.</pre><button class="copy" type="button">Copy</button></div>
+ <div class="check"><b>Check before Prompt 3</b><ul>
+  <li>Load the sample leads and run. Agents 1 to 3 go green one after another and the ledger shows real durations.</li>
+  <li>Open any hot lead: the evidence is a quote from the customer's own message, not a summary.</li>
+  <li>Lead 7, Amit, asks for a brokerage discount. He should carry a red <b>Against your rules</b> chip.</li>
+  <li>Record a 10 second voice note on your phone, send it to your laptop and upload it. The transcript appears, then the lead.</li>
+ </ul></div>
+</div></section>
+
+<section id="p3"><div class="wrap">
+ <h2>Prompt 3. Agents 4 to 6, and the Checker catching a lie</h2>
+ <p class="sub">The reply layer, the fact check, and the one click send. This is where the desk becomes useful rather than clever.</p>
+ <div class="prompt"><div class="tag">Paste in Canvas</div><pre>Keep everything that already works exactly as it is, including the first three agents, the uploads, the relay and the ledger. Do not change any layout, spacing or structural CSS. Only add what I ask below. Output the COMPLETE single HTML file with every line, never partial snippets and never a "... existing code ..." placeholder.
+
+AGENT 4, OFFER MATCHER
+For every lead, pick the right thing to quote from the Truth File. Send the lead, its score and objection, and the Truth File. Ask for JSON with: offer (the exact item from the price list), price_line (the exact price text from the Truth File, copied not rewritten), why_this (one line tying it to what the customer asked for), and alternatives (up to 2 other items from the list).
+Rule: every price must be copied word for word from the Truth File. If nothing in the list fits what they asked for, set offer to "nothing in the price list fits" and say what is missing. Never create a price.
+
+AGENT 5, REPLY WRITER
+Writes the message to send. Send the lead, its score, its objection and counter angle, the matched offer and the Truth File. Ask for JSON with: reply (the message itself), language (the language used), channel_style (how it was shaped for that channel), and ask (the one next step being requested).
+Rules to send with it: reply in the SAME language the customer wrote in, including Hinglish and Marathi. WhatsApp replies are at most 60 words with no greeting block. Email replies are at most 120 words with a subject line. Open by answering their actual question, never with "Thank you for your enquiry". Use only the matched offer and prices from the Truth File. Address the objection in one sentence. End with exactly one clear next step, for example a visit slot or a callback time. Never invent a discount, an offer, a date or a figure. Never use pressure, false urgency or fake scarcity. Never use em dashes or en dashes.
+
+AGENT 6, CHECKER
+This agent grades the Reply Writer. Send it the Truth File and the draft reply, and nothing else from the other agents. Ask for JSON with: verdict (pass or fail), claims (an array, each with the claim taken from the reply and the Truth File line it came from, or "NOT IN TRUTH FILE"), problems (short lines), and fixed_reply (the corrected message when the verdict is fail).
+Rules: check every price, every date, every promise and every service area. Anything not traceable to the Truth File is a fail. Breaking a "what we never promise" rule is a fail. Do not soften a fail.
+Show the result clearly: a green VERIFIED pill on the lead card when it passes, and a red FIXED pill when the Checker had to correct it. In the Reply tab, show the claims as a small table of claim and source, and when a claim came from nowhere show that row in red with the original wording struck through above the corrected reply. The Pipeline page must log both the draft and the verdict as separate ledger rows.
+
+THE SEND ROW
+Under every reply, a row of buttons that actually work:
+"Send on WhatsApp" opens a wa.me link using the lead's phone number with the reply already URL encoded as the message.
+"Send email" opens a mailto link with the subject and body filled in.
+"Copy reply" copies it.
+"Edit" makes the reply editable in place, and editing it clears the VERIFIED pill until the Checker is run again on that lead.
+Nothing is ever sent automatically. Every message waits for me to click.
+
+ON THE CONNECTIONS PAGE
+Turn the WhatsApp, Email and Gemini cards to a live green dot with a real count underneath, for example "23 replies ready to send". Keep them minimal.</pre><button class="copy" type="button">Copy</button></div>
+ <div class="check"><b>Check before Prompt 4</b><ul>
+  <li>Open lead 7, Amit, who asked for a brokerage discount. The Checker should flag it, because the Truth File says brokerage is never discounted.</li>
+  <li>Open lead 4, Sunil, who wrote in Marathi. The reply should be in Marathi.</li>
+  <li>Open the Reply tab on any lead: every price traces to a Truth File line in the claims table.</li>
+  <li>Click <b>Send on WhatsApp</b>. WhatsApp opens with the message already typed.</li>
+ </ul></div>
+</div></section>
+
+<section id="p4"><div class="wrap">
+ <h2>Prompt 4. Agents 7 to 9, and the morning briefing</h2>
+ <p class="sub">The follow through layer: dated plans, call prep cards, the spoken briefing and the loss report. This is the one to drop if the clock runs short.</p>
+ <div class="prompt"><div class="tag">Paste in Canvas</div><pre>Keep everything that already works exactly as it is, including all six agents, the send row, the relay and the ledger. Do not change any layout, spacing or structural CSS. Only add what I ask below. Output the COMPLETE single HTML file with every line, never partial snippets and never a "... existing code ..." placeholder.
+
+AGENT 7, FOLLOW UP PLANNER
+For every lead that is not cold, build a 4 touch plan. Send the lead, its score, its objection and the sent reply. Ask for JSON: an array of 4 touches, each with day_offset (1, 3, 7 and 15 for hot leads; 2, 5, 12 and 30 for warm), channel (WhatsApp, Call or Email), purpose (one short line), and message (the actual text to send that day, in the customer's language, at most 40 words).
+Rules: every touch must say something new, never "just following up". Touch 2 answers the objection from a different angle. Touch 4 is a polite close that makes it easy to say no. Use only the Truth File. Never use pressure or false urgency.
+Show it in the Follow up tab as a vertical timeline with the real calendar date on each touch, the message beneath it, a "Copy" button and an "Add to Calendar" button that opens a Google Calendar event link with the purpose as the title, the message as the description and a 30 minute slot at 10 AM on that date.
+Add a "Follow ups" strip to the Desk page: everything due today and tomorrow, across all leads, sorted by date.
+
+AGENT 8, BRIEFING
+Runs once at the end over all the leads. Ask Gemini for JSON with: headline (one line on the state of the desk), call_order (an array of up to 5 leads with name, why_now in one line, and opening_line, which is the exact first sentence to say on the call), at_risk (leads going cold and why), and today_number (the single number I should care about today, with its label).
+Show it as a "Tomorrow morning" card at the top of the Desk page, with the call order as a numbered list.
+Add a "Play the briefing" button that reads the briefing aloud using Gemini text to speech with the voice Kore, sending a short style instruction first, for example "Say in a calm, clear Indian English voice:". The answer comes back as base64 16 bit mono PCM, usually at 24000 Hz, so read the rate from the mimeType when it is given, wrap it in a WAV header, make a Blob URL and play it in an audio player with a download button. If text to speech is not available here, hide the button and show one line: "Audio briefing needs Google AI Studio. The text briefing works as it is."
+
+ALSO ADD A JOURNEY TAB
+A sixth tab on every lead called Journey: this one lead traced through all nine agents, as a vertical timeline with a gold dot per step. Each step shows the agent number and name in small uppercase, then what that agent produced for THIS lead in one line: Intake gives the name, channel and language; Qualifier the score, temperature and the evidence quote; Objection Spotter the blocker and the counter angle, with a red chip when it broke a rule; Offer Matcher the offer and its price line; Reply Writer the first 110 characters of the draft; Checker PASS in green or FAIL in red with the number of claims checked; Follow Up Planner the number of touches and their days, or "cold lead, no sequence by design"; Briefing the opening line; Loss Analyst whether this lead was counted in the loss pattern. Steps appear only for agents that have run, with one line underneath saying the rest appear as their agents run.
+
+ALSO ADD THE CALL PREP CARD
+In the Call prep tab of every lead, a printable card the salesperson reads in 30 seconds before dialling: who they are and what they asked, the score with its evidence, the objection and the counter angle, the exact opening line, the offer with its price, the one question to ask, and the next step to book. Add a "Copy call prep" button.
+
+AGENT 9, LOSS ANALYST
+Runs over every cold lead and every lead flagged "Against your rules". Ask for JSON with: patterns (up to 3, each with pattern, how_many and fix), biggest_gap (the one thing missing from the Truth File that keeps costing leads), and worth_reviving (up to 3 cold leads that could be saved, with the reason).
+Show it on the Insights page as a "Why you are losing" card under the charts, with each pattern as a row and its fix in gold.
+
+FINISH THE GAMIFICATION
+Now that all 9 agents exist, make the badges real and award them the moment they are earned, with a short gold pulse and a soft chime. Make the Desk Score gauge recalculate live. Add a small "9 of 9 agents" ring in the top bar that fills as each agent finishes a run.</pre><button class="copy" type="button">Copy</button></div>
+ <div class="check"><b>Check it is finished</b><ul>
+  <li>All 9 relay nodes go green in one run and the ring in the top bar fills.</li>
+  <li>The Follow up tab shows real dates, and Add to Calendar opens Google Calendar with the message in the description.</li>
+  <li>The Tomorrow morning card names who to call first and gives the opening line.</li>
+  <li>Insights shows "Why you are losing" with at least one pattern.</li>
+  <li>Open any lead and click <b>Journey</b>: all nine steps for that one lead, in order.</li>
+  <li>Open the Checker in the Agent Inspector: its real instructions are there, not a placeholder.</li>
+  <li>Download the ledger CSV and open it: every agent action is in there with its duration.</li>
+ </ul></div>
+</div></section>
+
+<section id="run"><div class="wrap">
+ <h2>Run it with your own leads</h2>
+ <ol class="steps">
+  <li><b>Truth File first.</b> Replace the sample business with your own, or a client's. Price list and "what we never promise" matter most, because the Checker uses them.</li>
+  <li><b>Get your enquiries in.</b> In WhatsApp, open a chat, tap the three dots, More, Export chat, Without media, and send it to yourself. Paste the text in. Or upload a voice note, or a screenshot of a DM.</li>
+  <li><b>Run the agents.</b> Watch the relay. Roughly 10 to 40 seconds per agent depending on how many leads.</li>
+  <li><b>Read the fact check before anything else.</b> Any red row is the AI inventing something, caught.</li>
+  <li><b>Send two or three replies</b> with the WhatsApp button, from your own number.</li>
+  <li><b>Add the hot leads' first follow up</b> to your calendar.</li>
+  <li><b>Export the CSV</b> so the leads live somewhere after you close the tab.</li>
+ </ol>
+ <div class="callout"><b>Nothing is saved between visits.</b> Canvas keeps the app, not your data. Export the CSV and the ledger before you close the tab.</div>
+</div></section>
+
+<section id="share"><div class="wrap">
+ <h2>Save and share</h2>
+ <ul class="steps">
+  <li><b>It saves itself.</b> Canvas auto saves the app in this chat. Open the chat again from your Gemini history to reuse it every day.</li>
+  <li><b>Share with your team:</b> click <b>Share and export</b>, then <b>Share</b>, and copy the link. Anyone with the link can use the app, so share it only with people you trust with your rate card.</li>
+  <li><b>Run it as a file:</b> click <b>Share and export</b>, then <b>Copy contents</b>, paste into a plain text editor, save as <b>sales-desk.html</b> and open it in Chrome. Uploads, charts and exports all work there. The Gemini buttons only work inside Gemini.</li>
+ </ul>
+</div></section>
+
+<section id="debug"><div class="wrap">
+ <h2>Debugging, for the dry run</h2>
+ <p class="sub">Run every prompt once before the session and note which of these you needed. Send one fix at a time, in the same Canvas chat, and always check before moving on.</p>
+ <h3 style="font-size:19px;margin-bottom:6px">The two that break most builds</h3>
+ <div class="prompt"><div class="tag">Gemini replied with snippets and placeholders</div><pre>Your last reply replaced the app with partial snippets and "... existing code ..." placeholders, so the preview is broken. Restore the full working app with all 5 pages and every agent that already existed, then apply the change you just made. Output the COMPLETE single HTML file with every line. No placeholders, no partial snippets.</pre><button class="copy" type="button">Copy</button></div>
+ <div class="prompt"><div class="tag">A page or an agent vanished after an edit</div><pre>You removed [name the page or agent] that was working before. Put it back exactly as it was, keep every other part untouched, and output the COMPLETE single HTML file.</pre><button class="copy" type="button">Copy</button></div>
+ <p class="sub" style="margin-top:14px">Before either of those, try the <b>Undo arrow</b> in the Canvas toolbar. It brings back the last working version in one click, which is always faster than a fix prompt.</p>
+ <h3 style="font-size:19px;margin:18px 0 6px">Everything else</h3>
+ <div class="tw"><table><thead><tr><th style="width:34%">What you see</th><th>What to send, or do</th></tr></thead><tbody>
+  <tr><td>A red error in the preview</td><td>Click <b>Show console</b>, copy the red text, send: "Fix this error: [paste]. Change nothing else, and output the complete file."</td></tr>
+  <tr><td>An agent sits on WORKING forever</td><td>"Agent [number] never finishes. Add a 60 second timeout to every Gemini call, mark the agent FAILED with the reason, keep all other results, and show a Try again button."</td></tr>
+  <tr><td>"Could not parse the response"</td><td>"Accept JSON wrapped in a code fence or with a trailing comma. If it still fails, ask Gemini once more for valid JSON only, then show the raw text in the ledger so I can see what came back."</td></tr>
+  <tr><td>Evidence is a summary, not a quote</td><td>"The Qualifier must set evidence to text copied exactly from the customer's message. If no such text exists, set evidence to 'nothing stated' and score the lead cold."</td></tr>
+  <tr><td>The Checker passes everything</td><td>"The Checker is too soft. Every price, date, promise and area in the reply must be traceable to a line in the Truth File, and anything else is a fail. Test it by checking a reply that offers a brokerage discount."</td></tr>
+  <tr><td>Replies come back in English only</td><td>"The Reply Writer must answer in the same language the customer wrote in, including Hinglish and Marathi. Pass the language field from Intake into the reply prompt."</td></tr>
+  <tr><td>Voice note or screenshot upload fails</td><td>Keep going: it is one intake route out of four. Send "If Gemini cannot read audio or images here, show one line saying so and leave every other feature working."</td></tr>
+  <tr><td>WhatsApp opens without the message</td><td>"Encode the reply with encodeURIComponent in the wa.me link, and strip spaces and the plus sign from the phone number, keeping the country code."</td></tr>
+  <tr><td>Step mode runs straight through</td><td>"When Step mode is on, stop after every agent and wait for my Run agent button. Do not advance on a timer."</td></tr>
+  <tr><td>The inspector shows placeholder text</td><td>"Store the exact instruction string you send each agent and show that in the Agent Inspector, not a placeholder."</td></tr>
+  <tr><td>The relay jumps straight to done</td><td>"Only mark an agent DONE when its Gemini call has actually returned. Show WORKING with its live message for the whole time the call is running."</td></tr>
+  <tr><td>The ledger is empty</td><td>"Every agent call must write a ledger row the moment it starts and update it when it finishes, with the real duration in milliseconds."</td></tr>
+  <tr><td>Charts are blank</td><td>"Draw the charts from the current leads in the browser, with no chart library, and redraw them whenever the leads change."</td></tr>
+  <tr><td>Cards run off the right edge, or a column is half cut</td><td>"The main column is not shrinking. Add *,*::before,*::after{box-sizing:border-box} as the first CSS rule, set .app{grid-template-columns:220px minmax(0,1fr)}, .main{min-width:0;overflow-x:hidden}, and add min-width:0 to every grid and flex child that holds cards. Output the complete file."</td></tr>
+  <tr><td>Spacing looks uneven between cards</td><td>"Use only the spacing scale --s1 to --s5 for every padding, margin and gap in the file. Every card is padding:var(--s3), every grid gap is var(--s3), every page is padding:var(--s4). Change nothing else."</td></tr>
+  <tr><td>It looks cramped or the colours drifted</td><td>"Go back to the design system from my first message: the exact colours, Space Grotesk and Inter, 16px rounded cards, 20px gaps. Change only the styling."</td></tr>
+  <tr><td>"Limit reached" in Gemini</td><td>Wait for the limit to refresh, or continue on a Pro account. The app stays saved in the chat.</td></tr>
+ </tbody></table></div>
+ <div class="callout"><b>Dry run rule:</b> run all four prompts end to end once, with the sample leads, and write down how long each prompt took Gemini to build. That number is what decides whether Prompt 4 fits in the live session.</div>
+</div></section>
+
+<section id="rules"><div class="wrap">
+ <h2>The rules built into every agent</h2>
+ <div class="qa">
+  <div><b>1. Every score shows its proof.</b>The Qualifier must quote the customer's own words. No quote means the lead is cold.</div>
+  <div><b>2. Every price comes from the Truth File.</b>The Checker grades the Reply Writer on this, and shows the source line for each claim.</div>
+  <div><b>3. Nothing sends by itself.</b>Every message waits for a human click. Editing a reply clears its verified badge until it is checked again.</div>
+  <div><b>4. No pressure, no fake urgency.</b>No invented scarcity, no "offer ends today". These replies have to sound like the business, not like spam.</div>
+  <div><b>5. The ledger is never cleared.</b>Every agent action stays on the record with its output, so you can show a client exactly what the AI did.</div>
+ </div>
+ <div class="oneline" style="margin-top:18px"><b>Before you use it on real customers:</b> the Truth File is yours or your client's, the contact number is real and not 0000000000, you have read the fact check, and you have read every reply before sending it.</div>
+</div></section>
+
+<footer><div class="wrap">Build guide for the Saturday session. Four prompts, Gemini Canvas, zero rupees. Checked 5 December 2026. HOI.</div></footer>
+
+<script>
+document.addEventListener('click',function(e){var b=e.target.closest('.copy');if(!b)return;var t=b.parentElement.querySelector('pre').textContent;
+ var done=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)};
+ if(navigator.clipboard){navigator.clipboard.writeText(t).then(done).catch(function(){var r=document.createRange();r.selectNodeContents(b.parentElement.querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r)})}});
+</script>
+</body>
+</html>
+
+</body></html>
